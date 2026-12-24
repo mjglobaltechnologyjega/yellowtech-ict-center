@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Training Programs — YELLOWTECH &amp; ICT CENTER</title>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link rel="apple-touch-icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .t-card{display:flex;flex-direction:column;height:100%;}
+    .t-mods{margin:.8rem 0 1rem;padding-left:1.1rem;font-size:.82rem;color:var(--yt-muted);display:grid;gap:.3rem;}
+    .t-foot{margin-top:auto;padding-top:.9rem;border-top:1px solid var(--yt-border);display:flex;align-items:center;justify-content:space-between;gap:.6rem;}
+  </style>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+
+<main class="yt-page">
+  <section class="yt-section-dark" style="padding:3.8rem 0;">
+    <div class="yt-wrap">
+      <div class="yt-eyebrow">Hands-On ICT Training · Jega</div>
+      <h1 class="yt-title">Learn Skills That <em>Transform</em> Your Future</h1>
+      <p class="yt-sub">Taught by <strong>Ibrahim Nasir</strong> (Manager &amp; Lead Instructor — Harvard CS50 graduate &amp; MSF data specialist). Every course includes practical labs and a certificate on completion.</p>
+    </div>
+  </section>
+
+  <section class="yt-section">
+    <div class="yt-wrap">
+      <div class="yt-grid-3 reveal" id="training-grid"></div>
+    </div>
+  </section>
+
+  <section class="yt-section yt-section-card">
+    <div class="yt-wrap yt-grid-2" style="align-items:center;gap:2rem;">
+      <div>
+        <div class="yt-eyebrow">How Enrollment Works</div>
+        <h2 class="yt-title">Simple, Verified &amp; <em>Online</em></h2>
+        <p class="yt-sub">Every student registers through our portal, waits at the Pending Approval Gate while management verifies payment, and receives instant access to their Student Dashboard once approved.</p>
+      </div>
+      <div class="yt-card">
+        <div style="display:grid;gap:.75rem;font-size:.9rem;">
+          <div><strong>1. Pick Your Program</strong> — Click <em>Enroll</em> on any course above.</div>
+          <div><strong>2. Create Account</strong> — Enter details &amp; optional bank transfer ref.</div>
+          <div><strong>3. Admin Confirmation</strong> — Approved live via our Firebase Admin Panel.</div>
+          <div><strong>4. Start Learning</strong> — Unlock syllabus, resources &amp; class announcements.</div>
+        </div>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.3rem;">
+          <a href="register.html" class="yt-btn yt-btn-gold">Enroll Now →</a>
+          <a href="login.html" class="yt-btn yt-btn-outline">Student Login</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="yt-footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  document.getElementById('training-grid').innerHTML = window.YELLOWTECH_CONFIG.courses.map((c) => `
+    <article class="yt-card t-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;">
+        <span style="font-size:2rem;">${c.icon}</span>
+        <span class="yt-badge yt-badge-gold">${c.duration}</span>
+      </div>
+      <h3 style="font-family:var(--yt-font-d);font-size:1.12rem;margin-bottom:.35rem;">${c.name}</h3>
+      <p style="font-size:.86rem;color:var(--yt-muted);">${c.summary}</p>
+      <ul class="t-mods">${c.modules.map((m) => `<li>${m}</li>`).join('')}</ul>
+      <div class="t-foot">
+        <div>
+          <strong style="font-family:var(--yt-font-d);font-size:1.05rem;">${c.fee}</strong>
+          <div style="font-size:.72rem;color:var(--yt-muted);">${c.level}</div>
+        </div>
+        <a href="register.html?course=${c.id}" class="yt-btn yt-btn-gold yt-btn-sm">Enroll →</a>
+      </div>
+    </article>
+  `).join('');
+</script>
+</body>
+</html>

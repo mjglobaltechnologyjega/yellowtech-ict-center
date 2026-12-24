@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Contact Us — YELLOWTECH &amp; ICT CENTER</title>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <style>
+    .c-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:2rem;align-items:start;}
+    .c-info-row{display:flex;gap:.9rem;align-items:flex-start;padding:.9rem 0;border-bottom:1px solid var(--yt-border-dark);}
+    .c-info-row:last-child{border-bottom:none;}
+    @media(max-width:860px){.c-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+
+<main class="yt-page">
+  <section class="yt-section-dark" style="padding:3.6rem 0;">
+    <div class="yt-wrap">
+      <div class="yt-eyebrow">Get In Touch</div>
+      <h1 class="yt-title">Contact <em>YELLOWTECH</em> &amp; ICT CENTER</h1>
+      <p class="yt-sub">Questions about ICT training, software projects, payment confirmation, or digital center services? Send us a message or reach us instantly on WhatsApp.</p>
+    </div>
+  </section>
+
+  <section class="yt-section">
+    <div class="yt-wrap c-grid">
+      <div class="yt-card" style="background:var(--yt-dark);color:#fff;border-color:rgba(245,184,0,.28);">
+        <h2 style="font-family:var(--yt-font-d);font-size:1.3rem;color:var(--yt-gold);margin-bottom:1rem;">Center Details</h2>
+        <div class="c-info-row"><span style="font-size:1.3rem;">📍</span><div><strong>Address</strong><div style="font-size:.86rem;color:rgba(255,255,255,.7);">Ginga Plaza, Sabongari, Jega, Kebbi State, Nigeria</div></div></div>
+        <div class="c-info-row"><span style="font-size:1.3rem;">📞</span><div><strong>Phone / WhatsApp</strong><div style="font-size:.86rem;"><a href="tel:+2348160452233" style="color:#fff;">+234 816 045 2233</a></div></div></div>
+        <div class="c-info-row"><span style="font-size:1.3rem;">✉️</span><div><strong>Center Email</strong><div style="font-size:.86rem;"><a href="mailto:mjglobaltechnology1@gmail.com" style="color:#fff;">mjglobaltechnology1@gmail.com</a></div></div></div>
+        <div class="c-info-row"><span style="font-size:1.3rem;">👨‍💼</span><div><strong>Management</strong><div style="font-size:.84rem;color:rgba(255,255,255,.7);">CEO &amp; Owner: Dr. Mudassir Nasir<br/>Manager &amp; Instructor: Ibrahim Nasir</div></div></div>
+        <a href="https://wa.me/2348160452233" target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-full" style="margin-top:1.2rem;">💬 Chat on WhatsApp Now</a>
+      </div>
+
+      <div class="yt-card">
+        <div id="demo-banner"></div>
+        <h2 style="font-family:var(--yt-font-d);font-size:1.35rem;margin-bottom:.25rem;">Send Us a Message</h2>
+        <p style="font-size:.86rem;color:var(--yt-muted);margin-bottom:1.2rem;">Messages go directly to the Admin Panel inbox.</p>
+        <div id="c-ok" class="yt-alert yt-alert-ok" style="display:none;">✅ Thank you! Your message has been sent. We'll respond shortly.</div>
+        <form id="c-form">
+          <div class="yt-form-row">
+            <div class="yt-field"><label for="c-name">Full Name *</label><input id="c-name" type="text" required placeholder="Your name"/></div>
+            <div class="yt-field"><label for="c-phone">Phone / WhatsApp *</label><input id="c-phone" type="tel" required placeholder="+234..."/></div>
+          </div>
+          <div class="yt-form-row">
+            <div class="yt-field"><label for="c-email">Email Address *</label><input id="c-email" type="email" required placeholder="you@example.com"/></div>
+            <div class="yt-field"><label for="c-subj">Subject</label>
+              <select id="c-subj">
+                <option>Training Enrollment</option>
+                <option>Software / Website Project</option>
+                <option>Cybersecurity / IT Support</option>
+                <option>Payment Confirmation</option>
+                <option>General Inquiry</option>
+              </select>
+            </div>
+          </div>
+          <div class="yt-field"><label for="c-msg">Message *</label><textarea id="c-msg" rows="4" required placeholder="How can we help you?"></textarea></div>
+          <button type="submit" id="c-btn" class="yt-btn yt-btn-gold yt-btn-full">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="yt-footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  YT.renderDemoBanner('demo-banner');
+  document.getElementById('c-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('c-btn');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    try {
+      await YT.saveContactMessage({
+        name: document.getElementById('c-name').value.trim(),
+        phone: document.getElementById('c-phone').value.trim(),
+        email: document.getElementById('c-email').value.trim(),
+        subject: document.getElementById('c-subj').value,
+        message: document.getElementById('c-msg').value.trim()
+      });
+      e.target.reset();
+      document.getElementById('c-ok').style.display = 'block';
+      ytToast('Message sent successfully!');
+    } catch (err) {
+      ytToast('Could not send: ' + err.message);
+    }
+    btn.disabled = false; btn.textContent = 'Send Message →';
+  });
+</script>
+</body>
+</html>

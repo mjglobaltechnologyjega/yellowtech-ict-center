@@ -1,0 +1,32 @@
+{
+  "name": "YELLOWTECH & ICT CENTER",
+  "short_name": "Yellowtech ICT",
+  "description": "ICT Training, Software Engineering, AI & Digital Services — Jega, Kebbi State",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0D11",
+  "theme_color": "#F5B800",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/images/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/images/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "business", "productivity"],
+  "shortcuts": [
+    { "name": "Training", "url": "./training.html", "description": "Browse ICT training programs" },
+    { "name": "Enroll", "url": "./register.html", "description": "Register as a student" },
+    { "name": "Student Login", "url": "./login.html", "description": "Access student portal" },
+    { "name": "Contact", "url": "./contact.html", "description": "Get in touch" }
+  ]
+}

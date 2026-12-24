@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Smart Assistant — YELLOWTECH &amp; ICT CENTER</title>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .chat-wrap{max-width:860px;margin:0 auto;padding:2rem 4vw 3.5rem;}
+    .chat-box{background:#fff;border:1px solid var(--yt-border);border-radius:24px;overflow:hidden;box-shadow:var(--yt-shadow);display:flex;flex-direction:column;min-height:540px;}
+    .chat-head{background:var(--yt-dark);color:#fff;padding:1.1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;border-bottom:2px solid var(--yt-gold);}
+    .chat-msgs{flex:1;padding:1.25rem;overflow-y:auto;display:flex;flex-direction:column;gap:.85rem;background:var(--yt-bg);max-height:460px;}
+    .msg{display:flex;gap:.6rem;align-items:flex-end;max-width:86%;}
+    .msg.user{align-self:flex-end;flex-direction:row-reverse;}
+    .bub{padding:.78rem 1rem;border-radius:16px;font-size:.9rem;line-height:1.55;}
+    .msg.bot .bub{background:#fff;border:1px solid var(--yt-border);color:var(--yt-ink);border-bottom-left-radius:4px;}
+    .msg.user .bub{background:var(--yt-dark);color:#fff;border-bottom-right-radius:4px;}
+    .chips{display:flex;gap:.45rem;flex-wrap:wrap;padding:.75rem 1.1rem;background:#fff;border-top:1px solid var(--yt-border);}
+    .chip{background:var(--yt-bg);border:1px solid var(--yt-border);border-radius:100px;padding:.36rem .78rem;font-size:.78rem;font-weight:600;cursor:pointer;font-family:var(--yt-font-b);}
+    .chip:hover{background:var(--yt-gold-soft);border-color:var(--yt-gold);}
+    .chat-in{display:flex;gap:.6rem;padding:.9rem 1.1rem;background:#fff;border-top:1px solid var(--yt-border);}
+    .chat-in input{flex:1;padding:.7rem .95rem;border-radius:100px;border:1.5px solid var(--yt-border);font-family:var(--yt-font-b);font-size:.9rem;outline:none;}
+    .chat-in input:focus{border-color:var(--yt-gold-deep);}
+  </style>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+
+<main class="yt-page">
+  <div class="chat-wrap">
+    <div class="chat-box">
+      <div class="chat-head">
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <span class="yt-brand-mark">YT</span>
+          <div>
+            <div style="font-family:var(--yt-font-d);font-weight:800;">Yellowtech Smart Assistant</div>
+            <div style="font-size:.74rem;color:var(--yt-gold);">Instant FAQ · English &amp; Hausa · No API key needed</div>
+          </div>
+        </div>
+        <a href="https://wa.me/2348160452233" target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm">Live WhatsApp</a>
+      </div>
+
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="msg bot">
+          <div class="bub">
+            Sannu! Welcome to <strong>YELLOWTECH &amp; ICT CENTER</strong> (Jega, Kebbi State). Ask me in English or Hausa about <strong>courses, fees, registration, pending approval, location, services, or leadership</strong>!
+          </div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <button class="chip" onclick="ask('What courses and fees do you offer?')">Courses &amp; Fees</button>
+        <button class="chip" onclick="ask('How do I register and get approved?')">Registration &amp; Approval</button>
+        <button class="chip" onclick="ask('Where are you located?')">Location / Adireshi</button>
+        <button class="chip" onclick="ask('Who is the CEO and manager?')">CEO &amp; Manager</button>
+        <button class="chip" onclick="ask('Yaya zan biya kudin kwas?')">Biyan Kuɗi (Hausa)</button>
+      </div>
+
+      <form class="chat-in" id="chatForm">
+        <input id="chatInput" type="text" placeholder="Type your question in English or Hausa..." autocomplete="off"/>
+        <button type="submit" class="yt-btn yt-btn-gold yt-btn-sm">Send →</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div id="yt-footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  const cfg = window.YELLOWTECH_CONFIG;
+  const msgs = document.getElementById('chatMsgs');
+
+  function addMsg(html, role) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + role;
+    d.innerHTML = `<div class="bub">${html}</div>`;
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function replyFor(q) {
+    const t = q.toLowerCase();
+    const isHausa = /sannu|ina|yaya|kudi|kuɗi|kwas|karatu|adireshi|waya|rajista|amince/.test(t);
+
+    if (/course|program|fee|price|cost|kwas|karatu|farashi/.test(t)) {
+      const list = cfg.courses.map((c) => `• <strong>${c.name}</strong> — ${c.duration} (${c.fee})`).join('<br/>');
+      return (isHausa ? 'Ga kwasakwasanmu da farashin su:<br/>' : 'Here are our current training programs &amp; fees:<br/>') +
+        list + '<br/><br/>Ready to join? Open <a href="register.html" style="font-weight:700;text-decoration:underline;">register.html</a>.';
+    }
+    if (/register|enroll|apply|signup|sign up|rajista|shiga/.test(t)) {
+      return isHausa
+        ? 'Don yin rajista: buɗe <a href="register.html" style="font-weight:700;text-decoration:underline;">shafin rajista</a>, cika bayananka ka zaɓi kwas. Daga nan za ka jira amincewar Admin a shafin <strong>Pending Approval Gate</strong>.'
+        : 'To enroll, go to <a href="register.html" style="font-weight:700;text-decoration:underline;">Enroll Now</a>, create your account, choose your course, and submit your optional payment reference. Your account will be reviewed at our <strong>Pending Approval Gate</strong>.';
+    }
+    if (/pending|approv|confirm|status|gate|amince|jiran/.test(t)) {
+      return isHausa
+        ? 'Bayan rajista, asusunka yana kasancewa a <strong>Pending Approval</strong> har sai Ibrahim Nasir (Manager) ya tabbatar da kai. Idan ya yi approve, <a href="student-dashboard.html" style="font-weight:700;text-decoration:underline;">Student Dashboard</a> ɗinka zai buɗe ta atomatik!'
+        : 'After signing up, you stay on <a href="pending.html" style="font-weight:700;text-decoration:underline;">pending.html</a> until Admin verifies your enrollment. The page updates live — as soon as you are approved, your <strong>Student Dashboard</strong> unlocks automatically.';
+    }
+    if (/pay|bank|transfer|receipt|biya|kudi|kuɗi/.test(t)) {
+      return isHausa
+        ? 'Ana biyan kuɗin kwas ta bank transfer sannan a aika shaidar biya a WhatsApp ko a shigar da reference a shafin rajista / pending gate. Tuntuɓe mu a <a href="https://wa.me/2348160452233" target="_blank" style="font-weight:700;text-decoration:underline;">WhatsApp</a> don tabbatar da lambar asusu.'
+        : 'Course fees are paid via bank transfer. Enter your transfer reference during enrollment or on <a href="pending.html" style="font-weight:700;text-decoration:underline;">pending.html</a>, or confirm account details on <a href="https://wa.me/2348160452233" target="_blank" style="font-weight:700;text-decoration:underline;">WhatsApp (+234 816 045 2233)</a>.';
+    }
+    if (/location|where|address|jega|adireshi|wuri/.test(t)) {
+      return `📍 <strong>${cfg.brand.address}</strong><br/>📞 ${cfg.brand.phone}<br/>See more on our <a href="contact.html" style="font-weight:700;text-decoration:underline;">Contact page</a>.`;
+    }
+    if (/ceo|owner|founder|mudassir|ibrahim|manager|instructor|shugaba/.test(t)) {
+      return `<strong>Dr. Mudassir Nasir</strong> is the <strong>Founder, CEO &amp; Owner</strong> of YELLOWTECH &amp; ICT CENTER.<br/><strong>Ibrahim Nasir</strong> is the <strong>Manager, Lead Instructor &amp; Operations Head</strong> (handles daily operations, training, and approvals).<br/>Visit <a href="team.html" style="font-weight:700;text-decoration:underline;">Leadership &amp; Team</a>.`;
+    }
+    if (/service|website|app|print|cafe|internet|aiki/.test(t)) {
+      return 'We offer <strong>Custom Software &amp; Web Development, Mobile Apps, E-Commerce, Cybersecurity Consulting, AI Solutions, High-Speed Internet, Online Registrations, Printing &amp; Document Services</strong>. Visit <a href="services.html" style="font-weight:700;text-decoration:underline;">Services</a>.';
+    }
+    if (/contact|phone|whatsapp|email|call|waya/.test(t)) {
+      return `Reach us anytime:<br/>📞 <a href="tel:+2348160452233">${cfg.brand.phone}</a><br/>💬 <a href="https://wa.me/2348160452233" target="_blank">Chat on WhatsApp</a><br/>✉️ <a href="mailto:${cfg.brand.email}">${cfg.brand.email}</a>`;
+    }
+    return isHausa
+      ? 'Na gode da tambayar ka! Don ƙarin bayani kai tsaye, ka tuntuɓi Ibrahim Nasir a <a href="https://wa.me/2348160452233" target="_blank" style="font-weight:700;text-decoration:underline;">WhatsApp (+234 816 045 2233)</a> ko ka duba shafukan <strong>Training</strong> da <strong>Contact</strong>.'
+      : 'I can help with <strong>courses, fees, registration, pending approval status, payments, location, services, and leadership</strong>. For anything else, message us directly on <a href="https://wa.me/2348160452233" target="_blank" style="font-weight:700;text-decoration:underline;">WhatsApp (+234 816 045 2233)</a>.';
+  }
+
+  function ask(text) {
+    addMsg(text.replace(/</g, '&lt;'), 'user');
+    setTimeout(() => addMsg(replyFor(text), 'bot'), 220);
+  }
+
+  document.getElementById('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('chatInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    inp.value = '';
+    ask(val);
+  });
+</script>
+</body>
+</html>

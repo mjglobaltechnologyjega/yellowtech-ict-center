@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Student Login — YELLOWTECH &amp; ICT CENTER</title>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <style>
+    .auth-shell{min-height:calc(100vh - 70px);display:grid;grid-template-columns:1fr 1fr;align-items:stretch;}
+    .auth-side{background:var(--yt-dark);color:#fff;padding:4rem 5vw;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+    .auth-side::before{content:'';position:absolute;top:-120px;right:-120px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(245,184,0,.22),transparent 70%);}
+    .auth-form-wrap{display:flex;align-items:center;justify-content:center;padding:3rem 5vw;}
+    .auth-card{width:100%;max-width:440px;background:var(--yt-card);border:1px solid var(--yt-border);border-radius:24px;padding:2.2rem;box-shadow:var(--yt-shadow);}
+    .auth-steps{margin-top:2rem;display:grid;gap:.85rem;}
+    .auth-step{display:flex;gap:.85rem;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--yt-border-dark);padding:.9rem 1rem;border-radius:14px;font-size:.86rem;color:rgba(255,255,255,.78);}
+    .auth-step-n{width:26px;height:26px;border-radius:50%;background:var(--yt-gold);color:var(--yt-dark);font-family:var(--yt-font-d);font-weight:800;font-size:.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    @media(max-width:900px){.auth-shell{grid-template-columns:1fr;}.auth-side{padding:2.5rem 5vw;}}
+  </style>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+
+<main class="yt-page">
+  <div class="auth-shell">
+    <section class="auth-side">
+      <div style="position:relative;z-index:1;max-width:460px;">
+        <div class="yt-eyebrow">Student Portal</div>
+        <h1 class="yt-title">Welcome Back to <em>Yellowtech</em></h1>
+        <p class="yt-sub">Sign in to check your enrollment approval status or access your classes, resources, announcements, and payment history.</p>
+        <div class="auth-steps">
+          <div class="auth-step"><span class="auth-step-n">1</span><div><strong>Register &amp; Select Course</strong><br/>Your account starts as <span style="color:var(--yt-gold);">Pending Approval</span>.</div></div>
+          <div class="auth-step"><span class="auth-step-n">2</span><div><strong>Admin Verification</strong><br/>Ibrahim Nasir reviews your enrollment &amp; payment confirmation.</div></div>
+          <div class="auth-step"><span class="auth-step-n">3</span><div><strong>Dashboard Unlocks Live</strong><br/>Once approved, your student dashboard opens automatically on any device.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-form-wrap">
+      <div class="auth-card">
+        <div id="demo-banner"></div>
+        <h2 style="font-family:var(--yt-font-d);font-size:1.55rem;font-weight:800;margin-bottom:.25rem;">Student Sign In</h2>
+        <p style="font-size:.86rem;color:var(--yt-muted);margin-bottom:1.4rem;">Enter your registered email and password.</p>
+        <div id="auth-err" class="yt-alert yt-alert-bad" style="display:none;"></div>
+
+        <form id="login-form">
+          <div class="yt-field">
+            <label for="l-email">Email Address</label>
+            <input id="l-email" type="email" required placeholder="student@example.com" autocomplete="email"/>
+          </div>
+          <div class="yt-field">
+            <label for="l-pass">Password</label>
+            <input id="l-pass" type="password" required placeholder="••••••••" autocomplete="current-password"/>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin:-.4rem 0 1rem;">
+            <button type="button" id="forgot-btn" style="background:none;border:none;color:var(--yt-gold-deep);font-size:.8rem;font-weight:600;cursor:pointer;">Forgot password?</button>
+          </div>
+          <button type="submit" id="login-btn" class="yt-btn yt-btn-gold yt-btn-full">Sign In to Portal →</button>
+        </form>
+
+        <div id="google-wrap" style="margin-top:.9rem;display:none;">
+          <div style="text-align:center;font-size:.76rem;color:var(--yt-muted);margin-bottom:.6rem;">or continue with</div>
+          <button type="button" id="google-btn" class="yt-btn yt-btn-outline yt-btn-full">Continue with Google</button>
+        </div>
+
+        <p style="font-size:.84rem;color:var(--yt-muted);text-align:center;margin-top:1.3rem;">
+          New student? <a href="register.html" style="color:var(--yt-ink);font-weight:700;">Create account &amp; enroll</a>
+        </p>
+        <p style="font-size:.78rem;color:var(--yt-muted);text-align:center;margin-top:.45rem;">
+          Staff / Admin? <a href="admin.html" style="color:var(--yt-gold-deep);font-weight:600;">Open Admin Panel</a>
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="yt-footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  YT.renderDemoBanner('demo-banner');
+  if (YT.isLive && YT.auth) {
+    document.getElementById('google-wrap').style.display = 'block';
+  }
+
+  function showErr(msg) {
+    const el = document.getElementById('auth-err');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  async function routeAfterLogin(user) {
+    const isAdmin = await YT.isUserAdmin(user.uid);
+    if (isAdmin) {
+      location.href = 'admin.html';
+      return;
+    }
+    const profile = await YT.getStudent(user.uid);
+    if (!profile) {
+      location.href = 'register.html?complete=1';
+      return;
+    }
+    if (profile.status === 'active' || profile.status === 'completed') {
+      location.href = 'student-dashboard.html';
+    } else {
+      location.href = 'pending.html';
+    }
+  }
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    document.getElementById('auth-err').style.display = 'none';
+    const btn = document.getElementById('login-btn');
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    try {
+      const email = document.getElementById('l-email').value.trim();
+      const pass = document.getElementById('l-pass').value;
+      const user = await YT.loginWithEmail(email, pass);
+      await routeAfterLogin(user);
+    } catch (err) {
+      showErr(err.message || 'Could not sign in. Check your details and try again.');
+      btn.disabled = false;
+      btn.textContent = 'Sign In to Portal →';
+    }
+  });
+
+  document.getElementById('google-btn')?.addEventListener('click', async () => {
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      const res = await YT.auth.signInWithPopup(provider);
+      await routeAfterLogin(res.user);
+    } catch (err) {
+      showErr(err.message || 'Google Sign-In failed.');
+    }
+  });
+
+  document.getElementById('forgot-btn').addEventListener('click', async () => {
+    const email = document.getElementById('l-email').value.trim();
+    if (!email) { showErr('Enter your email address first, then click Forgot password.'); return; }
+    try {
+      await YT.sendPasswordReset(email);
+      ytToast('Password reset email sent. Check your inbox.');
+    } catch (err) {
+      showErr(err.message);
+    }
+  });
+</script>
+</body>
+</html>

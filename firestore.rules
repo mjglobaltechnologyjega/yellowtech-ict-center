@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isApprovedStudent() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/students/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/students/$(request.auth.uid)).data.status in ['active', 'completed'];
+    }
+
+    // Admin registry — ONLY editable from Firebase Console (or Cloud Functions)
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Student profiles
+    match /students/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      // New student can ONLY create their own profile with safe initial state
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == 'student'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.paymentConfirmed == false;
+
+      // Student can edit ONLY safe personal fields (never status, role, or paymentConfirmed)
+      allow update: if isAdmin() || (
+        isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.paymentConfirmed == resource.data.paymentConfirmed
+        && request.resource.data.approvedBy == resource.data.approvedBy
+        && request.resource.data.approvedAt == resource.data.approvedAt
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Payments — students can view/submit their own pending records; only admins verify
+    match /payments/{paymentId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.studentUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
+    }
+
+    // Courses catalog (public read, admin write)
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Learning materials — STRICTLY gated to approved students or admins
+    match /lessons/{lessonId} {
+      allow read: if isAdmin() || isApprovedStudent();
+      allow write: if isAdmin();
+    }
+
+    // Announcements — readable by approved students or admins
+    match /announcements/{docId} {
+      allow read: if isAdmin() || isApprovedStudent();
+      allow write: if isAdmin();
+    }
+
+    // Public Gallery & Team (public read, admin write)
+    match /gallery/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /team/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public contact messages (anyone can submit, only admins read/manage)
+    match /messages/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Audit logs — admin only
+    match /audit_logs/{docId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

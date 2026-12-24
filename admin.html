@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin Monitoring Panel — YELLOWTECH &amp; ICT CENTER</title>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <style>
+    body{background:var(--yt-bg);}
+    /* Admin login overlay */
+    #admin-login{position:fixed;inset:0;z-index:800;background:linear-gradient(135deg,#0B0D11,#191E2A);display:flex;align-items:center;justify-content:center;padding:1.5rem;}
+    #admin-login.hide{display:none;}
+    .al-card{width:100%;max-width:430px;background:#fff;border-radius:24px;padding:2.2rem;box-shadow:0 30px 70px rgba(0,0,0,.45);}
+    /* Admin shell */
+    .adm-shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh;}
+    .adm-sb{background:var(--yt-dark);color:#fff;padding:1.2rem .9rem;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+    .adm-lbl{font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,184,0,.7);padding:.9rem .7rem .3rem;}
+    .adm-nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;background:none;border:none;color:rgba(255,255,255,.72);padding:.62rem .8rem;border-radius:10px;font-family:var(--yt-font-b);font-size:.86rem;font-weight:500;cursor:pointer;text-align:left;transition:background .15s,color .15s;}
+    .adm-nav:hover{background:rgba(255,255,255,.07);color:#fff;}
+    .adm-nav.on{background:var(--yt-gold-soft);color:var(--yt-gold);}
+    .adm-count{background:var(--yt-gold);color:var(--yt-dark);font-size:.68rem;font-weight:800;padding:.1rem .48rem;border-radius:100px;}
+    .adm-main{min-width:0;display:flex;flex-direction:column;}
+    .adm-top{height:64px;background:#fff;border-bottom:1px solid var(--yt-border);padding:0 1.6rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;position:sticky;top:0;z-index:100;}
+    .adm-content{padding:1.5rem;max-width:1280px;width:100%;}
+    .adm-page{display:none;}
+    .adm-page.on{display:block;}
+    .stat-box{background:#fff;border:1px solid var(--yt-border);border-radius:18px;padding:1.25rem;}
+    .stat-n{font-family:var(--yt-font-d);font-size:2rem;font-weight:800;line-height:1.1;}
+    .stat-l{font-size:.76rem;color:var(--yt-muted);margin-top:.25rem;}
+    .toolbar{display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1rem;}
+    .toolbar input,.toolbar select{padding:.58rem .85rem;border-radius:10px;border:1.5px solid var(--yt-border);background:var(--yt-bg);font-family:var(--yt-font-b);font-size:.84rem;}
+    .actions{display:flex;gap:.35rem;flex-wrap:wrap;}
+    .adm-hamb{display:none;background:none;border:1px solid var(--yt-border);border-radius:8px;padding:.35rem .6rem;cursor:pointer;font-size:1.1rem;}
+    @media(max-width:920px){
+      .adm-shell{grid-template-columns:1fr;}
+      .adm-sb{position:fixed;left:0;top:0;bottom:0;width:255px;z-index:500;transform:translateX(-100%);transition:transform .25s;}
+      .adm-sb.open{transform:translateX(0);}
+      .adm-hamb{display:inline-flex;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ADMIN AUTH GATE (Zero hardcoded passwords in live Firebase mode!) -->
+<div id="admin-login">
+  <div class="al-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.1rem;">
+      <span class="yt-brand-mark" style="width:42px;height:42px;">YT</span>
+      <div>
+        <div style="font-family:var(--yt-font-d);font-weight:800;font-size:1.1rem;">YELLOWTECH <span style="color:var(--yt-gold-deep);">ADMIN</span></div>
+        <div style="font-size:.74rem;color:var(--yt-muted);">Authorized Staff Monitoring Panel</div>
+      </div>
+    </div>
+    <div id="al-mode-note"></div>
+    <div id="al-err" class="yt-alert yt-alert-bad" style="display:none;"></div>
+    <form id="al-form">
+      <div class="yt-field"><label for="al-email">Admin Email</label><input id="al-email" type="email" required placeholder="admin@yellowtech.com"/></div>
+      <div class="yt-field"><label for="al-pass">Password</label><input id="al-pass" type="password" required placeholder="••••••••"/></div>
+      <button type="submit" id="al-btn" class="yt-btn yt-btn-gold yt-btn-full">Sign In Securely →</button>
+    </form>
+    <div id="al-demo-btn-wrap" style="display:none;margin-top:.85rem;">
+      <button type="button" id="al-demo-btn" class="yt-btn yt-btn-dark yt-btn-full yt-btn-sm">Enter Local Preview Admin (Testing Only)</button>
+      <p style="font-size:.72rem;color:var(--yt-muted);margin-top:.45rem;text-align:center;">This button disappears automatically once Firebase config is added to <code>js/config.js</code>.</p>
+    </div>
+    <p style="font-size:.78rem;text-align:center;margin-top:1.1rem;color:var(--yt-muted);">
+      <a href="index.html" style="font-weight:600;">← Back to Website</a>
+    </p>
+  </div>
+</div>
+
+<div class="adm-shell">
+  <aside class="adm-sb" id="admSb">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.4rem .5rem 1rem;border-bottom:1px solid var(--yt-border-dark);margin-bottom:.4rem;">
+      <a href="index.html" class="yt-brand">
+        <span class="yt-brand-mark">YT</span>
+        <span class="yt-brand-text"><span class="yt-brand-name">YELLOW<em>TECH</em></span><span class="yt-brand-sub">Admin Console</span></span>
+      </a>
+      <button type="button" class="adm-hamb" style="color:#fff;border-color:rgba(255,255,255,.2);" onclick="document.getElementById('admSb').classList.remove('open')">✕</button>
+    </div>
+
+    <div class="adm-lbl">Monitoring</div>
+    <button type="button" class="adm-nav on" data-page="overview" onclick="admGo('overview',this)"><span>📊 Overview</span></button>
+    <button type="button" class="adm-nav" data-page="pending" onclick="admGo('pending',this)"><span>⏳ Pending Approvals</span><span class="adm-count" id="cnt-pending">0</span></button>
+    <button type="button" class="adm-nav" data-page="students" onclick="admGo('students',this)"><span>🎓 All Students</span></button>
+    <button type="button" class="adm-nav" data-page="payments" onclick="admGo('payments',this)"><span>💳 Payments</span></button>
+
+    <div class="adm-lbl">Content &amp; Portal</div>
+    <button type="button" class="adm-nav" data-page="lessons" onclick="admGo('lessons',this)"><span>📚 Course Materials</span></button>
+    <button type="button" class="adm-nav" data-page="announcements" onclick="admGo('announcements',this)"><span>📢 Announcements</span></button>
+    <button type="button" class="adm-nav" data-page="messages" onclick="admGo('messages',this)"><span>✉️ Messages</span></button>
+    <button type="button" class="adm-nav" data-page="logs" onclick="admGo('logs',this)"><span>🧾 Audit Log</span></button>
+
+    <div style="margin-top:auto;padding-top:1rem;border-top:1px solid var(--yt-border-dark);display:grid;gap:.4rem;">
+      <a href="index.html" target="_blank" class="adm-nav" style="text-decoration:none;"><span>🌐 View Website</span></a>
+      <button type="button" class="adm-nav" id="adm-logout" style="color:#F87171;"><span>🚪 Sign Out</span></button>
+    </div>
+  </aside>
+
+  <div class="adm-main">
+    <header class="adm-top">
+      <div style="display:flex;align-items:center;gap:.8rem;">
+        <button type="button" class="adm-hamb" onclick="document.getElementById('admSb').classList.toggle('open')">☰</button>
+        <h1 id="adm-heading" style="font-family:var(--yt-font-d);font-size:1.15rem;font-weight:800;">Overview</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:.65rem;">
+        <span class="yt-badge yt-badge-gold" id="adm-mode-badge">Checking...</span>
+        <span style="font-size:.82rem;font-weight:600;" id="adm-user-lbl">Admin</span>
+      </div>
+    </header>
+
+    <div class="adm-content">
+      <div id="demo-banner"></div>
+
+      <!-- OVERVIEW -->
+      <section class="adm-page on" id="pg-overview">
+        <div class="yt-grid-4" style="margin-bottom:1.4rem;">
+          <div class="stat-box"><div class="stat-n" id="s-total">0</div><div class="stat-l">Total Students</div></div>
+          <div class="stat-box" style="border-color:rgba(217,119,6,.4);"><div class="stat-n" style="color:var(--yt-warn);" id="s-pending">0</div><div class="stat-l">Pending Approval</div></div>
+          <div class="stat-box" style="border-color:rgba(5,150,105,.35);"><div class="stat-n" style="color:var(--yt-ok);" id="s-active">0</div><div class="stat-l">Active Approved</div></div>
+          <div class="stat-box"><div class="stat-n" style="color:var(--yt-info);" id="s-completed">0</div><div class="stat-l">Completed Graduates</div></div>
+        </div>
+        <div class="yt-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;flex-wrap:wrap;gap:.5rem;">
+            <h2 style="font-family:var(--yt-font-d);font-size:1.15rem;">Latest Enrollments</h2>
+            <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="admGo('pending',document.querySelector('[data-page=pending]'))">Review Pending →</button>
+          </div>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Ref</th><th>Student</th><th>Program</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="tb-recent"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PENDING APPROVALS QUEUE -->
+      <section class="adm-page" id="pg-pending">
+        <div class="yt-card">
+          <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:.3rem;">Pending Approval Gate Queue</h2>
+          <p style="font-size:.85rem;color:var(--yt-muted);margin-bottom:1rem;">Approving a student immediately unlocks their <code>student-dashboard.html</code> on every device.</p>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Ref</th><th>Student &amp; Contact</th><th>Program</th><th>Payment Ref</th><th>Registered</th><th>Decision</th></tr></thead>
+              <tbody id="tb-pending"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALL STUDENTS -->
+      <section class="adm-page" id="pg-students">
+        <div class="yt-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;">
+            <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;">Student Directory</h2>
+            <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+          </div>
+          <div class="toolbar">
+            <input id="f-search" type="text" placeholder="Search name, email, ref..." oninput="renderStudents()" style="min-width:220px;"/>
+            <select id="f-status" onchange="renderStudents()">
+              <option value="">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+              <option value="rejected">Rejected</option>
+              <option value="suspended">Suspended</option>
+            </select>
+            <select id="f-prog" onchange="renderStudents()"><option value="">All Programs</option></select>
+          </div>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Ref</th><th>Name</th><th>Email / Phone</th><th>Program</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead>
+              <tbody id="tb-students"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAYMENTS -->
+      <section class="adm-page" id="pg-payments">
+        <div class="yt-card">
+          <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:1rem;">Payment Verification Queue</h2>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Student</th><th>Program</th><th>Amount</th><th>Reference</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="tb-payments"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- COURSE MATERIALS -->
+      <section class="adm-page" id="pg-lessons">
+        <div class="yt-grid-2" style="align-items:start;">
+          <div class="yt-card">
+            <h2 style="font-family:var(--yt-font-d);font-size:1.15rem;margin-bottom:.9rem;">Add Gated Course Resource</h2>
+            <p style="font-size:.82rem;color:var(--yt-muted);margin-bottom:1rem;">Only <strong>approved</strong> students can view these materials in their dashboard.</p>
+            <form id="lesson-form">
+              <div class="yt-field"><label for="ls-title">Title *</label><input id="ls-title" type="text" required placeholder="Week 1: HTML Fundamentals Notes"/></div>
+              <div class="yt-field"><label for="ls-course">Program</label><select id="ls-course"></select></div>
+              <div class="yt-field"><label for="ls-type">Type</label><input id="ls-type" type="text" placeholder="PDF / Video / Guide / Assignment"/></div>
+              <div class="yt-field"><label for="ls-url">Resource URL *</label><input id="ls-url" type="url" required placeholder="https://..."/></div>
+              <button type="submit" class="yt-btn yt-btn-gold yt-btn-full">Publish Material →</button>
+            </form>
+          </div>
+          <div class="yt-card">
+            <h2 style="font-family:var(--yt-font-d);font-size:1.15rem;margin-bottom:.9rem;">Published Materials</h2>
+            <div id="list-lessons"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANNOUNCEMENTS -->
+      <section class="adm-page" id="pg-announcements">
+        <div class="yt-grid-2" style="align-items:start;">
+          <div class="yt-card">
+            <h2 style="font-family:var(--yt-font-d);font-size:1.15rem;margin-bottom:.9rem;">Post Student Announcement</h2>
+            <form id="ann-form">
+              <div class="yt-field"><label for="an-title">Headline *</label><input id="an-title" type="text" required placeholder="Next Cohort Orientation Date"/></div>
+              <div class="yt-field"><label for="an-body">Message *</label><textarea id="an-body" rows="4" required placeholder="Write update for approved students..."></textarea></div>
+              <button type="submit" class="yt-btn yt-btn-gold yt-btn-full">Broadcast Announcement →</button>
+            </form>
+          </div>
+          <div class="yt-card">
+            <h2 style="font-family:var(--yt-font-d);font-size:1.15rem;margin-bottom:.9rem;">Recent Announcements</h2>
+            <div id="list-ann"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MESSAGES -->
+      <section class="adm-page" id="pg-messages">
+        <div class="yt-card">
+          <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:1rem;">Contact Form Inbox</h2>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Sender</th><th>Contact</th><th>Subject</th><th>Message</th><th>Date</th></tr></thead>
+              <tbody id="tb-messages"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUDIT LOGS -->
+      <section class="adm-page" id="pg-logs">
+        <div class="yt-card">
+          <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:1rem;">Admin Activity Audit Log</h2>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Action</th><th>Target</th><th>Admin</th><th>Details</th><th>Timestamp</th></tr></thead>
+              <tbody id="tb-logs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/firebase.js"></script>
+<script>
+  const cfg = window.YELLOWTECH_CONFIG;
+  const esc = YT.escapeHtml;
+  let adminIdentity = 'Ibrahim Nasir';
+  let allStudents = [], allPayments = [], allLessons = [], allAnns = [], allMsgs = [], allLogs = [];
+
+  function toast(m) {
+    let el = document.getElementById('yt-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'yt-toast'; document.body.appendChild(el); }
+    el.textContent = m; el.classList.add('show');
+    clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  // Populate program dropdowns
+  const progFilter = document.getElementById('f-prog');
+  const lsCourse = document.getElementById('ls-course');
+  lsCourse.innerHTML = '<option value="All Programs">All Programs</option>';
+  cfg.courses.forEach((c) => {
+    progFilter.innerHTML += `<option value="${esc(c.name)}">${esc(c.name)}</option>`;
+    lsCourse.innerHTML += `<option value="${esc(c.name)}">${esc(c.name)}</option>`;
+  });
+
+  YT.renderDemoBanner('demo-banner');
+  document.getElementById('adm-mode-badge').textContent = YT.isLive ? 'Firebase Live' : 'Local Preview';
+  document.getElementById('adm-mode-badge').className = YT.isLive ? 'yt-badge yt-badge-active' : 'yt-badge yt-badge-pending';
+
+  if (!YT.isLive) {
+    document.getElementById('al-demo-btn-wrap').style.display = 'block';
+    document.getElementById('al-mode-note').innerHTML = '<div class="yt-alert yt-alert-warn" style="font-size:.8rem;">Firebase is not configured yet. Use the button below to test the Admin Panel in <strong>Local Preview Mode</strong>.</div>';
+  }
+
+  // Auth gate check
+  YT.onAuthReady(async (user) => {
+    if (user && await YT.isUserAdmin(user.uid)) {
+      adminIdentity = user.email || 'Admin';
+      enterAdmin();
+    }
+  });
+
+  document.getElementById('al-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('al-err');
+    errEl.style.display = 'none';
+    if (!YT.isLive || !YT.auth) {
+      errEl.textContent = 'Connect Firebase in js/config.js for live Admin login, or click Local Preview Admin below.';
+      errEl.style.display = 'block';
+      return;
+    }
+    const email = document.getElementById('al-email').value.trim();
+    const pass = document.getElementById('al-pass').value;
+    try {
+      const cred = await YT.auth.signInWithEmailAndPassword(email, pass);
+      const ok = await YT.isUserAdmin(cred.user.uid);
+      if (!ok) {
+        await YT.auth.signOut();
+        errEl.textContent = 'Access denied: this account is not listed in the Firestore admins collection.';
+        errEl.style.display = 'block';
+        return;
+      }
+      adminIdentity = cred.user.email;
+      enterAdmin();
+    } catch (err) {
+      errEl.textContent = err.message || 'Sign-in failed.';
+      errEl.style.display = 'block';
+    }
+  });
+
+  document.getElementById('al-demo-btn').addEventListener('click', () => {
+    if (YT.isLive) return;
+    YT.setDemoSession({ uid: 'demo-admin', email: 'ibrahim@yellowtech.local', name: 'Ibrahim Nasir (Preview Admin)', role: 'admin' });
+    adminIdentity = 'Ibrahim Nasir (Preview)';
+    enterAdmin();
+  });
+
+  document.getElementById('adm-logout').addEventListener('click', async () => {
+    await YT.signOut();
+    location.reload();
+  });
+
+  function enterAdmin() {
+    document.getElementById('admin-login').classList.add('hide');
+    document.getElementById('adm-user-lbl').textContent = adminIdentity;
+    subscribeAll();
+  }
+
+  function admGo(page, btn) {
+    document.querySelectorAll('.adm-page').forEach((p) => p.classList.remove('on'));
+    document.querySelectorAll('.adm-nav').forEach((b) => b.classList.remove('on'));
+    document.getElementById('pg-' + page).classList.add('on');
+    if (btn) btn.classList.add('on');
+    const names = { overview:'Overview', pending:'Pending Approvals', students:'All Students', payments:'Payments', lessons:'Course Materials', announcements:'Announcements', messages:'Messages', logs:'Audit Log' };
+    document.getElementById('adm-heading').textContent = names[page] || page;
+    document.getElementById('admSb').classList.remove('open');
+  }
+
+  async function logAction(action, target, details) {
+    const entry = { action, target, admin: adminIdentity, details: details || '', createdAt: YT.isLive ? firebase.firestore.FieldValue.serverTimestamp() : YT.nowIso() };
+    if (YT.isLive && YT.db) {
+      await YT.db.collection('audit_logs').add(entry).catch(() => {});
+    } else {
+      const logs = YT.readDemo(YT.DEMO_KEYS.logs, []);
+      logs.unshift({ id: YT.uid(), ...entry });
+      YT.writeDemo(YT.DEMO_KEYS.logs, logs);
+      allLogs = logs;
+      renderLogs();
+    }
+  }
+
+  function subscribeAll() {
+    if (YT.isLive && YT.db) {
+      YT.db.collection('students').orderBy('registeredAt', 'desc').onSnapshot((snap) => {
+        allStudents = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+        renderAllStudentsViews();
+      });
+      YT.db.collection('payments').orderBy('createdAt', 'desc').onSnapshot((snap) => {
+        allPayments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderPayments();
+      });
+      YT.db.collection('lessons').orderBy('createdAt', 'desc').onSnapshot((snap) => {
+        allLessons = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderLessons();
+      });
+      YT.db.collection('announcements').orderBy('createdAt', 'desc').onSnapshot((snap) => {
+        allAnns = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAnns();
+      });
+      YT.db.collection('messages').orderBy('createdAt', 'desc').onSnapshot((snap) => {
+        allMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderMsgs();
+      });
+      YT.db.collection('audit_logs').orderBy('createdAt', 'desc').limit(100).onSnapshot((snap) => {
+        allLogs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderLogs();
+      });
+    } else {
+      const refresh = () => {
+        allStudents = YT.readDemo(YT.DEMO_KEYS.students, []);
+        allPayments = YT.readDemo(YT.DEMO_KEYS.payments, []);
+        allLessons = YT.readDemo(YT.DEMO_KEYS.lessons, []);
+        allAnns = YT.readDemo(YT.DEMO_KEYS.announcements, []);
+        allMsgs = YT.readDemo(YT.DEMO_KEYS.messages, []);
+        allLogs = YT.readDemo(YT.DEMO_KEYS.logs, []);
+        renderAllStudentsViews();
+        renderPayments();
+        renderLessons();
+        renderAnns();
+        renderMsgs();
+        renderLogs();
+      };
+      refresh();
+      window.addEventListener('storage', refresh);
+      window.addEventListener('yt-demo-update', refresh);
+    }
+  }
+
+  function renderAllStudentsViews() {
+    const pendingList = allStudents.filter((s) => s.status === 'pending');
+    const activeCount = allStudents.filter((s) => s.status === 'active').length;
+    const compCount = allStudents.filter((s) => s.status === 'completed').length;
+
+    document.getElementById('s-total').textContent = allStudents.length;
+    document.getElementById('s-pending').textContent = pendingList.length;
+    document.getElementById('s-active').textContent = activeCount;
+    document.getElementById('s-completed').textContent = compCount;
+    document.getElementById('cnt-pending').textContent = pendingList.length;
+
+    const rTb = document.getElementById('tb-recent');
+    rTb.innerHTML = allStudents.slice(0, 6).map((s) => `
+      <tr>
+        <td><code>${esc(s.refCode || '—')}</code></td>
+        <td><strong>${esc(s.name)}</strong></td>
+        <td>${esc(s.program)}</td>
+        <td>${YT.fmtDate(s.registeredAt)}</td>
+        <td><span class="yt-badge yt-badge-${esc(s.status || 'pending')}">${esc(s.status || 'pending')}</span></td>
+        <td>${s.status === 'pending' ? `<button class="yt-btn yt-btn-ok yt-btn-sm" onclick="setStudentStatus('${esc(s.uid)}','active')">Approve</button>` : '—'}</td>
+      </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:1.8rem;color:var(--yt-muted);">No student registrations yet.</td></tr>';
+
+    const pTb = document.getElementById('tb-pending');
+    pTb.innerHTML = pendingList.map((s) => `
+      <tr>
+        <td><code>${esc(s.refCode || '—')}</code></td>
+        <td><strong>${esc(s.name)}</strong><div style="font-size:.76rem;color:var(--yt-muted);">${esc(s.email)} · ${esc(s.phone)}</div></td>
+        <td>${esc(s.program)}</td>
+        <td>${esc(s.paymentRef || 'None')}</td>
+        <td>${YT.fmtDate(s.registeredAt)}</td>
+        <td class="actions">
+          <button class="yt-btn yt-btn-ok yt-btn-sm" onclick="setStudentStatus('${esc(s.uid)}','active',true)">✓ Approve + Paid</button>
+          <button class="yt-btn yt-btn-gold yt-btn-sm" onclick="setStudentStatus('${esc(s.uid)}','active',false)">Approve</button>
+          <button class="yt-btn yt-btn-bad yt-btn-sm" onclick="rejectStudent('${esc(s.uid)}')">Reject</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:1.8rem;color:var(--yt-muted);">🎉 No pending approvals right now.</td></tr>';
+
+    renderStudents();
+  }
+
+  function renderStudents() {
+    const q = document.getElementById('f-search').value.trim().toLowerCase();
+    const st = document.getElementById('f-status').value;
+    const pr = document.getElementById('f-prog').value;
+    const filtered = allStudents.filter((s) =>
+      (!q || (s.name||'').toLowerCase().includes(q) || (s.email||'').toLowerCase().includes(q) || (s.refCode||'').toLowerCase().includes(q)) &&
+      (!st || s.status === st) &&
+      (!pr || s.program === pr)
+    );
+    document.getElementById('tb-students').innerHTML = filtered.map((s) => `
+      <tr>
+        <td><code>${esc(s.refCode || '—')}</code></td>
+        <td><strong>${esc(s.name)}</strong></td>
+        <td>${esc(s.email)}<div style="font-size:.75rem;color:var(--yt-muted);">${esc(s.phone)}</div></td>
+        <td>${esc(s.program)}</td>
+        <td><span class="yt-badge yt-badge-${esc(s.status || 'pending')}">${esc(s.status || 'pending')}</span></td>
+        <td><span class="yt-badge ${s.paymentConfirmed ? 'yt-badge-verified' : 'yt-badge-pending'}">${s.paymentConfirmed ? 'Paid' : 'Unpaid'}</span></td>
+        <td class="actions">
+          <button class="yt-btn yt-btn-ok yt-btn-sm" onclick="setStudentStatus('${esc(s.uid)}','active')">Activate</button>
+          <button class="yt-btn yt-btn-outline yt-btn-sm" onclick="setStudentStatus('${esc(s.uid)}','completed')">Complete</button>
+          <button class="yt-btn yt-btn-outline yt-btn-sm" onclick="setStudentStatus('${esc(s.uid)}','suspended')">Suspend</button>
+          <button class="yt-btn yt-btn-bad yt-btn-sm" onclick="deleteStudent('${esc(s.uid)}')">Del</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:1.8rem;color:var(--yt-muted);">No matching students found.</td></tr>';
+  }
+
+  async function setStudentStatus(id, status, markPaid) {
+    const stu = allStudents.find((s) => s.uid === id);
+    const patch = {
+      status,
+      rejectionReason: '',
+      approvedBy: adminIdentity,
+      approvedAt: YT.isLive ? firebase.firestore.FieldValue.serverTimestamp() : YT.nowIso()
+    };
+    if (markPaid === true) patch.paymentConfirmed = true;
+    if (YT.isLive && YT.db) {
+      await YT.db.collection('students').doc(id).update(patch);
+    } else {
+      const next = allStudents.map((s) => (s.uid === id ? { ...s, ...patch } : s));
+      YT.writeDemo(YT.DEMO_KEYS.students, next);
+    }
+    await logAction('STATUS_' + status.toUpperCase(), stu ? stu.name : id, markPaid ? 'Payment marked confirmed' : '');
+    toast(`Updated status to ${status}`);
+  }
+
+  async function rejectStudent(id) {
+    const reason = prompt('Reason for rejection (shown to the student):', 'Please confirm your payment receipt via WhatsApp.');
+    if (reason === null) return;
+    const stu = allStudents.find((s) => s.uid === id);
+    const patch = { status: 'rejected', rejectionReason: reason, approvedBy: adminIdentity, approvedAt: YT.isLive ? firebase.firestore.FieldValue.serverTimestamp() : YT.nowIso() };
+    if (YT.isLive && YT.db) {
+      await YT.db.collection('students').doc(id).update(patch);
+    } else {
+      YT.writeDemo(YT.DEMO_KEYS.students, allStudents.map((s) => (s.uid === id ? { ...s, ...patch } : s)));
+    }
+    await logAction('REJECTED', stu ? stu.name : id, reason);
+    toast('Student rejected with note');
+  }
+
+  async function deleteStudent(id) {
+    if (!confirm('Permanently delete this student record?')) return;
+    const stu = allStudents.find((s) => s.uid === id);
+    if (YT.isLive && YT.db) {
+      await YT.db.collection('students').doc(id).delete();
+    } else {
+      YT.writeDemo(YT.DEMO_KEYS.students, allStudents.filter((s) => s.uid !== id));
+    }
+    await logAction('DELETED', stu ? stu.name : id, 'Record deleted');
+    toast('Student deleted');
+  }
+
+  function renderPayments() {
+    document.getElementById('tb-payments').innerHTML = allPayments.map((p) => `
+      <tr>
+        <td><strong>${esc(p.studentName)}</strong></td>
+        <td>${esc(p.program)}</td>
+        <td>${esc(p.amount || '—')}</td>
+        <td><code>${esc(p.reference)}</code></td>
+        <td>${YT.fmtDate(p.createdAt)}</td>
+        <td><span class="yt-badge yt-badge-${esc(p.status || 'pending')}">${esc(p.status || 'pending')}</span></td>
+        <td class="actions">
+          ${p.status !== 'verified' ? `<button class="yt-btn yt-btn-ok yt-btn-sm" onclick="verifyPayment('${esc(p.id)}','${esc(p.studentUid)}')">Verify</button>` : 'Confirmed'}
+        </td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:1.8rem;color:var(--yt-muted);">No payment submissions yet.</td></tr>';
+  }
+
+  async function verifyPayment(payId, stuUid) {
+    if (YT.isLive && YT.db) {
+      await YT.db.collection('payments').doc(payId).update({ status: 'verified', verifiedBy: adminIdentity, verifiedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await YT.db.collection('students').doc(stuUid).update({ paymentConfirmed: true });
+    } else {
+      YT.writeDemo(YT.DEMO_KEYS.payments, allPayments.map((p) => (p.id === payId ? { ...p, status: 'verified' } : p)));
+      YT.writeDemo(YT.DEMO_KEYS.students, allStudents.map((s) => (s.uid === stuUid ? { ...s, paymentConfirmed: true } : s)));
+    }
+    await logAction('PAYMENT_VERIFIED', stuUid, 'Payment ID ' + payId);
+    toast('Payment verified!');
+  }
+
+  function renderLessons() {
+    document.getElementById('list-lessons').innerHTML = allLessons.map((l) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--yt-border);">
+        <div><strong>${esc(l.title)}</strong><div style="font-size:.76rem;color:var(--yt-muted);">${esc(l.course)} · ${esc(l.type || 'Resource')}</div></div>
+        <button class="yt-btn yt-btn-bad yt-btn-sm" onclick="delLesson('${esc(l.id)}')">Delete</button>
+      </div>`).join('') || '<p style="color:var(--yt-muted);font-size:.86rem;">No course materials published yet.</p>';
+  }
+
+  document.getElementById('lesson-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const item = {
+      title: document.getElementById('ls-title').value.trim(),
+      course: document.getElementById('ls-course').value,
+      type: document.getElementById('ls-type').value.trim() || 'Resource',
+      url: document.getElementById('ls-url').value.trim(),
+      createdAt: YT.isLive ? firebase.firestore.FieldValue.serverTimestamp() : YT.nowIso()
+    };
+    if (YT.isLive && YT.db) {
+      await YT.db.collection('lessons').add(item);
+    } else {
+      YT.writeDemo(YT.DEMO_KEYS.lessons, [{ id: YT.uid(), ...item }, ...allLessons]);
+    }
+    await logAction('LESSON_ADDED', item.title, item.course);
+    e.target.reset();
+    toast('Course material published!');
+  });
+
+  async function delLesson(id) {
+    if (YT.isLive && YT.db) await YT.db.collection('lessons').doc(id).delete();
+    else YT.writeDemo(YT.DEMO_KEYS.lessons, allLessons.filter((l) => l.id !== id));
+    toast('Material removed');
+  }
+
+  function renderAnns() {
+    document.getElementById('list-ann').innerHTML = allAnns.map((a) => `
+      <div style="padding:.8rem 0;border-bottom:1px solid var(--yt-border);display:flex;justify-content:space-between;gap:.75rem;">
+        <div><strong>${esc(a.title)}</strong><p style="font-size:.82rem;color:var(--yt-muted);margin-top:.2rem;">${esc(a.body)}</p></div>
+        <button class="yt-btn yt-btn-bad yt-btn-sm" onclick="delAnn('${esc(a.id)}')">Del</button>
+      </div>`).join('') || '<p style="color:var(--yt-muted);font-size:.86rem;">No announcements yet.</p>';
+  }
+
+  document.getElementById('ann-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const item = {
+      title: document.getElementById('an-title').value.trim(),
+      body: document.getElementById('an-body').value.trim(),
+      createdAt: YT.isLive ? firebase.firestore.FieldValue.serverTimestamp() : YT.nowIso()
+    };
+    if (YT.isLive && YT.db) await YT.db.collection('announcements').add(item);
+    else YT.writeDemo(YT.DEMO_KEYS.announcements, [{ id: YT.uid(), ...item }, ...allAnns]);
+    await logAction('ANNOUNCEMENT', item.title, '');
+    e.target.reset();
+    toast('Announcement posted!');
+  });
+
+  async function delAnn(id) {
+    if (YT.isLive && YT.db) await YT.db.collection('announcements').doc(id).delete();
+    else YT.writeDemo(YT.DEMO_KEYS.announcements, allAnns.filter((a) => a.id !== id));
+    toast('Announcement removed');
+  }
+
+  function renderMsgs() {
+    document.getElementById('tb-messages').innerHTML = allMsgs.map((m) => `
+      <tr>
+        <td><strong>${esc(m.name)}</strong></td>
+        <td>${esc(m.email)}<div style="font-size:.75rem;color:var(--yt-muted);">${esc(m.phone || '')}</div></td>
+        <td>${esc(m.subject || 'Inquiry')}</td>
+        <td style="max-width:300px;">${esc(m.message)}</td>
+        <td>${YT.fmtDate(m.createdAt)}</td>
+      </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:1.8rem;color:var(--yt-muted);">No contact messages yet.</td></tr>';
+  }
+
+  function renderLogs() {
+    document.getElementById('tb-logs').innerHTML = allLogs.map((l) => `
+      <tr>
+        <td><span class="yt-badge yt-badge-gold">${esc(l.action)}</span></td>
+        <td>${esc(l.target)}</td>
+        <td>${esc(l.admin)}</td>
+        <td>${esc(l.details || '—')}</td>
+        <td>${YT.fmtDate(l.createdAt)}</td>
+      </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:1.8rem;color:var(--yt-muted);">No activity recorded yet.</td></tr>';
+  }
+
+  function exportCSV() {
+    const rows = [['Ref','Name','Email','Phone','Program','Status','Payment Confirmed']];
+    allStudents.forEach((s) => rows.push([s.refCode, s.name, s.email, s.phone, s.program, s.status, s.paymentConfirmed ? 'Yes' : 'No']));
+    const csv = rows.map((r) => r.map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'yellowtech-students.csv';
+    a.click();
+  }
+</script>
+</body>
+</html>

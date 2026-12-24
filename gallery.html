@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Gallery — YELLOWTECH &amp; ICT CENTER</title>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .gal-filters{display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:1.6rem;}
+    .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem;}
+    .gal-item{background:#fff;border:1px solid var(--yt-border);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+    .gal-item:hover{transform:translateY(-4px);box-shadow:var(--yt-shadow);}
+    .gal-item img{width:100%;aspect-ratio:4/3.6;object-fit:cover;object-position:top;display:block;background:var(--yt-bg);}
+    .gal-cap{padding:.9rem 1rem;}
+    .gal-cap h4{font-family:var(--yt-font-d);font-size:.95rem;margin-bottom:.15rem;}
+    .gal-cap span{font-size:.76rem;color:var(--yt-gold-deep);font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+    .lb{display:none;position:fixed;inset:0;z-index:900;background:rgba(11,13,17,.94);align-items:center;justify-content:center;flex-direction:column;padding:1.5rem;}
+    .lb.show{display:flex;}
+    .lb img{max-width:92vw;max-height:76vh;border-radius:14px;object-fit:contain;}
+    .lb-close{position:absolute;top:1.2rem;right:1.4rem;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:1.3rem;cursor:pointer;}
+  </style>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+
+<main class="yt-page">
+  <section class="yt-section-dark" style="padding:3.8rem 0;">
+    <div class="yt-wrap">
+      <div class="yt-eyebrow">Community &amp; Campus</div>
+      <h1 class="yt-title">Photo <em>Gallery</em></h1>
+      <p class="yt-sub">Highlights of leadership, staff, apprentices, students, supporters, and digital solutions at YELLOWTECH &amp; ICT CENTER.</p>
+    </div>
+  </section>
+
+  <section class="yt-section">
+    <div class="yt-wrap">
+      <div class="gal-filters">
+        <button class="yt-btn yt-btn-gold yt-btn-sm" onclick="filterGal('all',this)">All</button>
+        <button class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterGal('leadership',this)">Leadership</button>
+        <button class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterGal('staff',this)">Staff</button>
+        <button class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterGal('students',this)">Students &amp; Apprentices</button>
+        <button class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterGal('supporters',this)">Supporters</button>
+        <button class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterGal('services',this)">Services</button>
+      </div>
+      <div class="gal-grid" id="galGrid"></div>
+    </div>
+  </section>
+</main>
+
+<div class="lb" id="lb" onclick="if(event.target===this)closeLb()">
+  <button class="lb-close" type="button" onclick="closeLb()">✕</button>
+  <img id="lbImg" src="" alt=""/>
+  <div id="lbTitle" style="color:#fff;font-family:var(--yt-font-d);font-size:1.1rem;margin-top:.9rem;"></div>
+</div>
+
+<div id="yt-footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  const items = [
+    { src:'assets/images/leadership/dr-mudassir-nasir.jpg', title:'Dr. Mudassir Nasir — CEO & Owner', cat:'leadership' },
+    { src:'assets/images/leadership/dr-mudassir-nasir-2.jpg', title:'Dr. Mudassir Nasir', cat:'leadership' },
+    { src:'assets/images/leadership/dr-mudassir-formal.jpg', title:'Dr. Mudassir Nasir (Formal)', cat:'leadership' },
+    { src:'assets/images/leadership/ibrahim-nasir.jpg', title:'Ibrahim Nasir — Manager & Lead Instructor', cat:'leadership' },
+    { src:'assets/images/leadership/ibrahim-nasir-alt.jpg', title:'Ibrahim Nasir', cat:'leadership' },
+    { src:'assets/images/staff/staff-1.webp', title:'Technical Support Staff', cat:'staff' },
+    { src:'assets/images/staff/staff-2.jpg', title:'Center Support Staff', cat:'staff' },
+    { src:'assets/images/staff/staff-3.jpg', title:'Operations Support Staff', cat:'staff' },
+    { src:'assets/images/students/maryam-bukola-adewale.jpg', title:'Maryam Bukola Adewale — Apprentice', cat:'students' },
+    { src:'assets/images/students/maryam-alt.jpg', title:'Maryam — Trainee Portrait', cat:'students' },
+    { src:'assets/images/students/blessing.jpg', title:'Blessing — Student', cat:'students' },
+    { src:'assets/images/students/mustapha.jpg', title:'Mustapha — Student', cat:'students' },
+    { src:'assets/images/students/usama.jpg', title:'Usama — Student', cat:'students' },
+    { src:'assets/images/students/commenter-1.jpg', title:'Community Member', cat:'students' },
+    { src:'assets/images/supporters/sadik-a.jpg', title:'Sadik A. — Supporter', cat:'supporters' },
+    { src:'assets/images/supporters/supporter-1.jpg', title:'Community Supporter', cat:'supporters' },
+    { src:'assets/images/services/custom-software.jpg', title:'Custom Software Development', cat:'services' },
+    { src:'assets/images/services/mobile-app.jpg', title:'Mobile App Development', cat:'services' },
+    { src:'assets/images/services/mobile-app-process.jpg', title:'Mobile App Process', cat:'services' },
+    { src:'assets/images/services/ecommerce.jpg', title:'E-Commerce Solutions', cat:'services' },
+    { src:'assets/images/services/internet-cafe.jpg', title:'Internet Cafe & ICT Lab', cat:'services' },
+    { src:'assets/images/services/printing.jpg', title:'Printing & Document Services', cat:'services' }
+  ];
+
+  function renderGal(list) {
+    document.getElementById('galGrid').innerHTML = list.map((it) => `
+      <div class="gal-item" onclick="openLb('${it.src}','${it.title.replace(/'/g,"\\'")}')">
+        <img src="${it.src}" alt="${it.title}" loading="lazy"/>
+        <div class="gal-cap"><h4>${it.title}</h4><span>${it.cat}</span></div>
+      </div>`).join('');
+  }
+
+  function filterGal(cat, btn) {
+    document.querySelectorAll('.gal-filters button').forEach((b) => { b.className = 'yt-btn yt-btn-outline yt-btn-sm'; });
+    btn.className = 'yt-btn yt-btn-gold yt-btn-sm';
+    renderGal(cat === 'all' ? items : items.filter((i) => i.cat === cat));
+  }
+
+  function openLb(src, title) {
+    document.getElementById('lbImg').src = src;
+    document.getElementById('lbTitle').textContent = title;
+    document.getElementById('lb').classList.add('show');
+  }
+  function closeLb() { document.getElementById('lb').classList.remove('show'); }
+  renderGal(items);
+</script>
+</body>
+</html>

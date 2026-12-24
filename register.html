@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Enroll &amp; Register — YELLOWTECH &amp; ICT CENTER</title>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <style>
+    .reg-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:2rem;align-items:start;}
+    .bank-box{background:var(--yt-dark);color:#fff;border-radius:18px;padding:1.4rem;border:1px solid rgba(245,184,0,.28);margin-bottom:1.2rem;}
+    .bank-row{display:flex;justify-content:space-between;gap:.6rem;font-size:.86rem;padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.08);}
+    .bank-row:last-child{border-bottom:none;}
+    @media(max-width:920px){.reg-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+
+<main class="yt-page">
+  <section class="yt-section-dark" style="padding:3.2rem 0 2.6rem;">
+    <div class="yt-wrap">
+      <div class="yt-eyebrow">Student Enrollment</div>
+      <h1 class="yt-title">Register at <em>YELLOWTECH</em> &amp; ICT CENTER</h1>
+      <p class="yt-sub">Create your student account and choose your program. Every registration goes through our Admin Approval Gate before your learning dashboard unlocks.</p>
+    </div>
+  </section>
+
+  <section class="yt-section">
+    <div class="yt-wrap">
+      <div id="demo-banner"></div>
+      <div class="reg-grid">
+        <div class="yt-card">
+          <h2 style="font-family:var(--yt-font-d);font-size:1.35rem;font-weight:800;margin-bottom:.25rem;">Create Student Account</h2>
+          <p style="font-size:.85rem;color:var(--yt-muted);margin-bottom:1.3rem;">Already registered? <a href="login.html" style="color:var(--yt-ink);font-weight:700;">Sign in here</a>.</p>
+          <div id="reg-err" class="yt-alert yt-alert-bad" style="display:none;"></div>
+
+          <form id="reg-form">
+            <div class="yt-form-row">
+              <div class="yt-field"><label for="r-fname">First Name *</label><input id="r-fname" type="text" required placeholder="Musa"/></div>
+              <div class="yt-field"><label for="r-lname">Last Name *</label><input id="r-lname" type="text" required placeholder="Abdullahi"/></div>
+            </div>
+            <div class="yt-form-row">
+              <div class="yt-field"><label for="r-email">Email Address *</label><input id="r-email" type="email" required placeholder="you@example.com"/></div>
+              <div class="yt-field"><label for="r-phone">Phone / WhatsApp *</label><input id="r-phone" type="tel" required placeholder="+234 800 000 0000"/></div>
+            </div>
+            <div class="yt-form-row" id="password-row">
+              <div class="yt-field"><label for="r-pass">Create Password *</label><input id="r-pass" type="password" minlength="6" required placeholder="Min. 6 characters"/></div>
+              <div class="yt-field"><label for="r-pass2">Confirm Password *</label><input id="r-pass2" type="password" minlength="6" required placeholder="Repeat password"/></div>
+            </div>
+            <div class="yt-field">
+              <label for="r-program">Choose Training Program *</label>
+              <select id="r-program" required></select>
+            </div>
+            <div class="yt-form-row">
+              <div class="yt-field"><label for="r-location">Town / Address</label><input id="r-location" type="text" placeholder="Jega, Kebbi State"/></div>
+              <div class="yt-field"><label for="r-payref">Payment Reference (optional)</label><input id="r-payref" type="text" placeholder="e.g. bank transfer ref / teller no."/></div>
+            </div>
+            <div class="yt-field"><label for="r-bio">About You / Goal (optional)</label><textarea id="r-bio" rows="3" placeholder="Tell us your background or what you want to achieve..."></textarea></div>
+            <label style="display:flex;align-items:flex-start;gap:.6rem;font-size:.82rem;color:var(--yt-muted);margin-bottom:1.2rem;cursor:pointer;">
+              <input id="r-agree" type="checkbox" required style="margin-top:.25rem;"/>
+              <span>I confirm my details are accurate and understand my account will remain <strong>Pending Approval</strong> until verified by Admin.</span>
+            </label>
+            <button type="submit" id="reg-btn" class="yt-btn yt-btn-gold yt-btn-full">Submit Enrollment →</button>
+          </form>
+
+          <div id="google-wrap" style="margin-top:1rem;display:none;">
+            <div style="text-align:center;font-size:.76rem;color:var(--yt-muted);margin-bottom:.6rem;">or sign up faster with</div>
+            <button type="button" id="google-btn" class="yt-btn yt-btn-outline yt-btn-full">Sign Up with Google</button>
+          </div>
+        </div>
+
+        <aside>
+          <div class="bank-box">
+            <div class="yt-badge yt-badge-gold" style="margin-bottom:.75rem;">Payment Information</div>
+            <h3 style="font-family:var(--yt-font-d);font-size:1.15rem;margin-bottom:.75rem;">Course Fee Payment</h3>
+            <div class="bank-row"><span style="color:rgba(255,255,255,.55);">Bank</span><strong id="bk-name">—</strong></div>
+            <div class="bank-row"><span style="color:rgba(255,255,255,.55);">Account Name</span><strong id="bk-acct">—</strong></div>
+            <div class="bank-row"><span style="color:rgba(255,255,255,.55);">Account Number</span><strong id="bk-num">—</strong></div>
+            <p id="bk-note" style="font-size:.78rem;color:rgba(255,255,255,.6);margin-top:.8rem;line-height:1.6;"></p>
+            <a href="https://wa.me/2348160452233?text=Hello%20YELLOWTECH%20%26%20ICT%20CENTER%2C%20I%20want%20to%20confirm%20course%20payment%20details." target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm yt-btn-full" style="margin-top:1rem;">Confirm on WhatsApp</a>
+          </div>
+
+          <div class="yt-card">
+            <h3 style="font-family:var(--yt-font-d);font-size:1.05rem;margin-bottom:.75rem;">What happens next?</h3>
+            <ol style="padding-left:1.2rem;font-size:.86rem;color:var(--yt-muted);display:grid;gap:.55rem;">
+              <li>You are sent to the <strong>Pending Approval Gate</strong> (<code>pending.html</code>) with your unique reference ID.</li>
+              <li><strong>Ibrahim Nasir (Manager &amp; Instructor)</strong> reviews your registration and payment proof.</li>
+              <li>Once approved in the Admin Panel, your <strong>Student Dashboard</strong> unlocks automatically on any device!</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="yt-footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  const cfg = window.YELLOWTECH_CONFIG;
+  YT.renderDemoBanner('demo-banner');
+
+  // Populate courses from central config
+  const sel = document.getElementById('r-program');
+  sel.innerHTML = '<option value="">Select a program...</option>' +
+    cfg.courses.map((c) => `<option value="${c.name}">${c.name} (${c.duration} · ${c.fee})</option>`).join('');
+
+  // Preselect course from URL query ?course=
+  const params = new URLSearchParams(location.search);
+  const preCourse = params.get('course');
+  if (preCourse) {
+    const match = cfg.courses.find((c) => c.id === preCourse || c.name.toLowerCase() === preCourse.toLowerCase());
+    if (match) sel.value = match.name;
+  }
+
+  // Bank details
+  document.getElementById('bk-name').textContent = cfg.payment.bankName;
+  document.getElementById('bk-acct').textContent = cfg.payment.accountName;
+  document.getElementById('bk-num').textContent = cfg.payment.accountNumber;
+  document.getElementById('bk-note').textContent = cfg.payment.note;
+
+  let googleUser = null;
+  if (YT.isLive && YT.auth) {
+    document.getElementById('google-wrap').style.display = 'block';
+    if (params.get('complete') === '1') {
+      YT.onAuthReady((u) => {
+        if (u) {
+          googleUser = u;
+          document.getElementById('r-email').value = u.email || '';
+          document.getElementById('r-email').readOnly = true;
+          const parts = (u.displayName || '').split(' ');
+          document.getElementById('r-fname').value = parts[0] || '';
+          document.getElementById('r-lname').value = parts.slice(1).join(' ') || '';
+          document.getElementById('password-row').style.display = 'none';
+          document.getElementById('r-pass').required = false;
+          document.getElementById('r-pass2').required = false;
+          ytToast('Complete your enrollment details below.');
+        }
+      });
+    }
+  }
+
+  function showErr(msg) {
+    const el = document.getElementById('reg-err');
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  document.getElementById('google-btn')?.addEventListener('click', async () => {
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      const res = await YT.auth.signInWithPopup(provider);
+      const existing = await YT.getStudent(res.user.uid);
+      if (existing) {
+        location.href = (existing.status === 'active' || existing.status === 'completed') ? 'student-dashboard.html' : 'pending.html';
+        return;
+      }
+      googleUser = res.user;
+      document.getElementById('r-email').value = res.user.email || '';
+      document.getElementById('r-email').readOnly = true;
+      const parts = (res.user.displayName || '').split(' ');
+      document.getElementById('r-fname').value = parts[0] || '';
+      document.getElementById('r-lname').value = parts.slice(1).join(' ') || '';
+      document.getElementById('password-row').style.display = 'none';
+      document.getElementById('r-pass').required = false;
+      document.getElementById('r-pass2').required = false;
+      ytToast('Google account connected! Fill your phone & course to finish.');
+    } catch (err) {
+      showErr(err.message || 'Google Sign-In failed.');
+    }
+  });
+
+  document.getElementById('reg-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    document.getElementById('reg-err').style.display = 'none';
+    const fname = document.getElementById('r-fname').value.trim();
+    const lname = document.getElementById('r-lname').value.trim();
+    const name = `${fname} ${lname}`.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const phone = document.getElementById('r-phone').value.trim();
+    const program = sel.value;
+    const locationVal = document.getElementById('r-location').value.trim();
+    const paymentRef = document.getElementById('r-payref').value.trim();
+    const bio = document.getElementById('r-bio').value.trim();
+    const courseObj = cfg.courses.find((c) => c.name === program);
+
+    if (!googleUser) {
+      const p1 = document.getElementById('r-pass').value;
+      const p2 = document.getElementById('r-pass2').value;
+      if (p1 !== p2) { showErr('Passwords do not match.'); return; }
+    }
+
+    const btn = document.getElementById('reg-btn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting Enrollment...';
+
+    try {
+      if (googleUser) {
+        await YT.completeGoogleEnrollment(googleUser, {
+          name, phone, program, location: locationVal, bio, paymentRef
+        });
+      } else {
+        await YT.registerStudent({
+          name,
+          email,
+          password: document.getElementById('r-pass').value,
+          phone,
+          program,
+          location: locationVal,
+          bio,
+          paymentRef,
+          amount: courseObj ? courseObj.fee : ''
+        });
+      }
+      location.href = 'pending.html';
+    } catch (err) {
+      showErr(err.message || 'Registration failed. Please check your details.');
+      btn.disabled = false;
+      btn.textContent = 'Submit Enrollment →';
+    }
+  });
+</script>
+</body>
+</html>
