@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    YELLOWTECH & ICT CENTER — Central Configuration
+   Second Branch: MJ GLOBAL TECHNOLOGY, JEGA
    ---------------------------------------------------------------
    HOW TO ACTIVATE LIVE CLOUD DATABASE (works on every device):
    1. Create a free Firebase project at https://console.firebase.google.com
@@ -14,7 +15,9 @@ window.YELLOWTECH_CONFIG = {
   brand: {
     name: 'YELLOWTECH & ICT CENTER',
     shortName: 'Yellowtech ICT',
-    tagline: 'ICT Training, Software, AI & Digital Services',
+    branchName: 'MJ GLOBAL TECHNOLOGY, JEGA',
+    branchLabel: 'Second Branch: MJ GLOBAL TECHNOLOGY, JEGA',
+    tagline: 'Physical ICT Training, SIWES Placement, Software, AI & Digital Services',
     address: 'Ginga Plaza, Sabongari, Jega, Kebbi State, Nigeria',
     phone: '+234 816 045 2233',
     whatsappNumber: '2348160452233',
@@ -22,18 +25,33 @@ window.YELLOWTECH_CONFIG = {
     managerEmail: 'youngyellowjega@gmail.com',
     linkedin: 'https://linkedin.com/in/mjglobaltech',
     ceo: 'Dr. Mudassir Nasir',
-    ceoRole: 'Founder, CEO & Owner',
+    ceoRole: 'Founder, CEO & Owner — YELLOWTECH & ICT CENTER',
     manager: 'Ibrahim Nasir',
-    managerRole: 'Manager, Lead Instructor & Operations Head',
+    managerRole: 'Manager & Lead Instructor (Yellowtech) · CEO, MJ GLOBAL TECHNOLOGY, JEGA (2nd Branch)',
+    trainingMode: 'Physical / On-Site Only (Ginga Plaza, Sabongari, Jega)',
     year: new Date().getFullYear()
   },
 
   payment: {
-    bankName: 'Update Bank Name in js/config.js',
-    accountName: 'YELLOWTECH & ICT CENTER',
-    accountNumber: '0000000000',
-    note: 'After transferring your course fee, send your receipt on WhatsApp or enter your payment reference during enrollment.'
+    bankName: 'OPAY',
+    accountName: 'MJ GLOBAL TECHNOLOGY, JEGA',
+    accountNumber: '8032744666',
+    siwesFee: 10000,
+    siwesFeeFormatted: '₦10,000',
+    refundPolicy: 'All SIWES fees (₦10,000) and Training fees are strictly NON-REFUNDABLE once paid.',
+    note: 'Transfer your fee to the official OPAY account above, then enter your transfer reference during enrollment or on your Pending Approval page. Training and SIWES are conducted physically on-site.'
   },
+
+  siwesProcedure: [
+    { key: 'registered', label: 'Complete Online SIWES Registration & Reference ID' },
+    { key: 'paid', label: 'Pay ₦10,000 SIWES Fee (Non-Refundable) & Get Payment Verified' },
+    { key: 'profile', label: 'Upload Passport Photo, Personal Data, Next of Kin & Referee Details' },
+    { key: 'accepted', label: 'Admin Approval & Download Official SIWES Acceptance Letter (PDF)' },
+    { key: 'introLetter', label: 'Submit Institution Introductory Letter & SIWES Logbook Physically' },
+    { key: 'attendance', label: 'Complete Required Physical Attendance & Daily Logbook Entries' },
+    { key: 'project', label: 'Complete Assigned Practical ICT Project & Supervisor Evaluation' },
+    { key: 'clearance', label: 'Final Logbook Stamping, Signing & SIWES Completion Clearance' }
+  ],
 
   /* Optional EmailJS notifications */
   emailjs: {

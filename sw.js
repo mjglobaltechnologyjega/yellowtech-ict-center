@@ -1,4 +1,4 @@
-const CACHE = 'yellowtech-ict-v2';
+const CACHE = 'yellowtech-ict-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   './student-dashboard.html',
   './css/styles.css',
   './js/config.js',
+  './js/pdf-docs.js',
   './js/nav.js',
   './manifest.json',
   './assets/images/brand/icon-192.png',

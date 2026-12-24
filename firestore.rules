@@ -2,7 +2,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
     function isSignedIn() {
       return request.auth != null;
     }
@@ -22,32 +21,40 @@ service cloud.firestore {
         get(/databases/$(database)/documents/students/$(request.auth.uid)).data.status in ['active', 'completed'];
     }
 
-    // Admin registry — ONLY editable from Firebase Console (or Cloud Functions)
+    // Admin registry — ONLY editable from Firebase Console
     match /admins/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow write: if false;
     }
 
-    // Student profiles
+    // Student & SIWES profiles
     match /students/{uid} {
       allow read: if isOwner(uid) || isAdmin();
 
-      // New student can ONLY create their own profile with safe initial state
+      // New student/SIWES can ONLY create their own profile with safe initial state
       allow create: if isOwner(uid)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.role == 'student'
         && request.resource.data.status == 'pending'
-        && request.resource.data.paymentConfirmed == false;
+        && request.resource.data.paymentConfirmed == false
+        && request.resource.data.studentType in ['training', 'siwes'];
 
-      // Student can edit ONLY safe personal fields (never status, role, or paymentConfirmed)
+      // Student can edit safe personal, photo, referee & SIWES bio fields ONLY
+      // NEVER status, role, paymentConfirmed, studentType, approvedBy, approvedAt, or siwesMilestones
       allow update: if isAdmin() || (
         isOwner(uid)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.role == resource.data.role
         && request.resource.data.status == resource.data.status
         && request.resource.data.paymentConfirmed == resource.data.paymentConfirmed
+        && request.resource.data.studentType == resource.data.studentType
         && request.resource.data.approvedBy == resource.data.approvedBy
         && request.resource.data.approvedAt == resource.data.approvedAt
+        && request.resource.data.siwesMilestones == resource.data.siwesMilestones
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'phone', 'location', 'bio', 'paymentRef',
+          'photoDataUrl', 'personal', 'nextOfKin', 'referee', 'siwes'
+        ])
       );
 
       allow delete: if isAdmin();
@@ -80,7 +87,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Public Gallery & Team (public read, admin write)
+    // Public Gallery & Team
     match /gallery/{docId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -91,7 +98,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Public contact messages (anyone can submit, only admins read/manage)
+    // Public contact messages
     match /messages/{docId} {
       allow create: if true;
       allow read, update, delete: if isAdmin();

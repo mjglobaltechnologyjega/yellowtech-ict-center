@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Enroll &amp; Register — YELLOWTECH &amp; ICT CENTER</title>
+  <title>Register (Training &amp; SIWES) — YELLOWTECH &amp; ICT CENTER</title>
   <link rel="manifest" href="manifest.json"/>
   <meta name="theme-color" content="#0B0D11"/>
   <link rel="icon" href="assets/images/brand/icon-192.png"/>
@@ -13,32 +13,58 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <style>
-    .reg-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:2rem;align-items:start;}
-    .bank-box{background:var(--yt-dark);color:#fff;border-radius:18px;padding:1.4rem;border:1px solid rgba(245,184,0,.28);margin-bottom:1.2rem;}
-    .bank-row{display:flex;justify-content:space-between;gap:.6rem;font-size:.86rem;padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.08);}
+    .reg-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:2rem;align-items:start;}
+    .track-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.4rem;}
+    .track-btn{border:2px solid var(--yt-border);background:var(--yt-bg);border-radius:16px;padding:1rem;text-align:left;cursor:pointer;font-family:var(--yt-font-b);transition:all .2s;}
+    .track-btn strong{display:block;font-family:var(--yt-font-d);font-size:1rem;color:var(--yt-ink);}
+    .track-btn span{font-size:.78rem;color:var(--yt-muted);}
+    .track-btn.on{border-color:var(--yt-gold);background:var(--yt-gold-soft);box-shadow:0 6px 18px rgba(245,184,0,.18);}
+    .bank-box{background:var(--yt-dark);color:#fff;border-radius:20px;padding:1.45rem;border:1.5px solid rgba(245,184,0,.45);margin-bottom:1.2rem;}
+    .bank-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:.86rem;padding:.52rem 0;border-bottom:1px solid rgba(255,255,255,.08);}
     .bank-row:last-child{border-bottom:none;}
+    .no-refund{background:#FEF2F2;border:1.5px solid #FCA5A5;color:#991B1B;border-radius:14px;padding:.9rem 1rem;font-size:.84rem;line-height:1.55;margin-bottom:1.1rem;}
+    .sec-title{font-family:var(--yt-font-d);font-size:1rem;color:var(--yt-gold-deep);margin:1.1rem 0 .65rem;padding-top:.85rem;border-top:1px solid var(--yt-border);}
     @media(max-width:920px){.reg-grid{grid-template-columns:1fr;}}
+    @media(max-width:540px){.track-tabs{grid-template-columns:1fr;}}
   </style>
 </head>
 <body>
 <div id="yt-nav-mount"></div>
 
 <main class="yt-page">
-  <section class="yt-section-dark" style="padding:3.2rem 0 2.6rem;">
+  <section class="yt-section-dark" style="padding:3.2rem 0 2.5rem;border-bottom:2px solid var(--yt-gold);">
     <div class="yt-wrap">
-      <div class="yt-eyebrow">Student Enrollment</div>
-      <h1 class="yt-title">Register at <em>YELLOWTECH</em> &amp; ICT CENTER</h1>
-      <p class="yt-sub">Create your student account and choose your program. Every registration goes through our Admin Approval Gate before your learning dashboard unlocks.</p>
+      <div class="yt-eyebrow">Physical On-Site Enrollment · Jega</div>
+      <h1 class="yt-title">Register for <em>Training</em> or <em>SIWES</em></h1>
+      <p class="yt-sub">YELLOWTECH &amp; ICT CENTER (Second Branch: <strong>MJ GLOBAL TECHNOLOGY, JEGA</strong>). Choose your track below. All sessions hold <strong>physically on-site</strong> and fees are <strong>non-refundable</strong>.</p>
     </div>
   </section>
 
   <section class="yt-section">
     <div class="yt-wrap">
       <div id="demo-banner"></div>
+
       <div class="reg-grid">
         <div class="yt-card">
-          <h2 style="font-family:var(--yt-font-d);font-size:1.35rem;font-weight:800;margin-bottom:.25rem;">Create Student Account</h2>
-          <p style="font-size:.85rem;color:var(--yt-muted);margin-bottom:1.3rem;">Already registered? <a href="login.html" style="color:var(--yt-ink);font-weight:700;">Sign in here</a>.</p>
+          <h2 style="font-family:var(--yt-font-d);font-size:1.3rem;margin-bottom:.25rem;">Step 1: Choose Registration Track</h2>
+          <p style="font-size:.84rem;color:var(--yt-muted);margin-bottom:1rem;">Already registered? <a href="login.html" style="color:var(--yt-ink);font-weight:700;">Sign in here</a>.</p>
+
+          <div class="track-tabs">
+            <button type="button" class="track-btn on" id="tab-training" onclick="setTrack('training')">
+              <strong>🎓 Training Student</strong>
+              <span>Physical term course · Pick a program</span>
+            </button>
+            <button type="button" class="track-btn" id="tab-siwes" onclick="setTrack('siwes')">
+              <strong>🏫 SIWES Student (₦10,000)</strong>
+              <span>Industrial attachment · No term course selector</span>
+            </button>
+          </div>
+
+          <div class="no-refund">
+            <strong>⚠️ NON-REFUNDABLE FEE &amp; PHYSICAL TRAINING NOTICE:</strong><br/>
+            All SIWES registration fees (<strong>₦10,000</strong>) and Training fees are strictly <strong>NON-REFUNDABLE</strong> once paid. Both Training and SIWES are conducted <strong>physically on-site</strong> at Ginga Plaza, Sabongari, Jega, Kebbi State.
+          </div>
+
           <div id="reg-err" class="yt-alert yt-alert-bad" style="display:none;"></div>
 
           <form id="reg-form">
@@ -54,46 +80,111 @@
               <div class="yt-field"><label for="r-pass">Create Password *</label><input id="r-pass" type="password" minlength="6" required placeholder="Min. 6 characters"/></div>
               <div class="yt-field"><label for="r-pass2">Confirm Password *</label><input id="r-pass2" type="password" minlength="6" required placeholder="Repeat password"/></div>
             </div>
-            <div class="yt-field">
-              <label for="r-program">Choose Training Program *</label>
-              <select id="r-program" required></select>
+
+            <!-- TRAINING-ONLY: Program selector -->
+            <div id="training-fields">
+              <div class="sec-title">Training Program Selection</div>
+              <div class="yt-field">
+                <label for="r-program">Choose Training Program *</label>
+                <select id="r-program" required></select>
+              </div>
             </div>
+
+            <!-- SIWES-ONLY: No program selection! Institution & SIWES procedure details -->
+            <div id="siwes-fields" style="display:none;">
+              <div class="sec-title">SIWES Institution Details (Fee: ₦10,000 — Non-Refundable)</div>
+              <div class="yt-alert yt-alert-info" style="font-size:.82rem;">
+                SIWES students do <strong>not</strong> select a term training program. Enter your school &amp; SIWES attachment details below. Your <strong>Official SIWES Acceptance Letter PDF</strong> will unlock after Admin approval.
+              </div>
+              <div class="yt-field"><label for="s-inst">Institution (University / Polytechnic / College) *</label><input id="s-inst" type="text" placeholder="e.g. Waziri Umaru Federal Polytechnic, Birnin Kebbi"/></div>
+              <div class="yt-form-row">
+                <div class="yt-field"><label for="s-dept">Department / Course of Study *</label><input id="s-dept" type="text" placeholder="e.g. Computer Science"/></div>
+                <div class="yt-field"><label for="s-matric">Matriculation Number *</label><input id="s-matric" type="text" placeholder="e.g. ND/CSC/23/001"/></div>
+              </div>
+              <div class="yt-form-row">
+                <div class="yt-field"><label for="s-level">Level *</label>
+                  <select id="s-level">
+                    <option value="">Select level...</option>
+                    <option>ND 1</option><option>ND 2</option><option>HND 1</option><option>HND 2</option>
+                    <option>200 Level</option><option>300 Level</option><option>400 Level</option><option>NCE</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="yt-field"><label for="s-dur">SIWES Duration *</label>
+                  <select id="s-dur">
+                    <option value="">Select duration...</option>
+                    <option>3 Months</option><option>4 Months</option><option>6 Months</option><option>1 Year (IT)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="yt-form-row">
+                <div class="yt-field"><label for="s-start">Start Date *</label><input id="s-start" type="date"/></div>
+                <div class="yt-field"><label for="s-end">Expected End Date *</label><input id="s-end" type="date"/></div>
+              </div>
+              <div class="yt-field"><label for="s-unit">Preferred Attachment Unit (optional)</label><input id="s-unit" type="text" placeholder="e.g. General ICT, Software, Networking, Data"/></div>
+              <div class="yt-form-row">
+                <div class="yt-field"><label for="s-coord">School SIWES Coordinator Name (optional)</label><input id="s-coord" type="text" placeholder="Name of coordinator / supervisor"/></div>
+                <div class="yt-field"><label for="s-coord-ph">Coordinator Phone (optional)</label><input id="s-coord-ph" type="tel" placeholder="+234..."/></div>
+              </div>
+            </div>
+
+            <div class="sec-title">Address &amp; Payment Confirmation</div>
             <div class="yt-form-row">
               <div class="yt-field"><label for="r-location">Town / Address</label><input id="r-location" type="text" placeholder="Jega, Kebbi State"/></div>
-              <div class="yt-field"><label for="r-payref">Payment Reference (optional)</label><input id="r-payref" type="text" placeholder="e.g. bank transfer ref / teller no."/></div>
+              <div class="yt-field"><label for="r-payref">OPAY Transfer Reference / Session ID *</label><input id="r-payref" type="text" required placeholder="e.g. OPAY ref / sender name"/></div>
             </div>
-            <div class="yt-field"><label for="r-bio">About You / Goal (optional)</label><textarea id="r-bio" rows="3" placeholder="Tell us your background or what you want to achieve..."></textarea></div>
-            <label style="display:flex;align-items:flex-start;gap:.6rem;font-size:.82rem;color:var(--yt-muted);margin-bottom:1.2rem;cursor:pointer;">
-              <input id="r-agree" type="checkbox" required style="margin-top:.25rem;"/>
-              <span>I confirm my details are accurate and understand my account will remain <strong>Pending Approval</strong> until verified by Admin.</span>
+            <div class="yt-field"><label for="r-bio">Additional Note (optional)</label><textarea id="r-bio" rows="2" placeholder="Any extra note for Admin..."></textarea></div>
+
+            <label style="display:flex;align-items:flex-start;gap:.6rem;font-size:.82rem;color:var(--yt-ink);margin-bottom:.6rem;cursor:pointer;">
+              <input id="r-agree-physical" type="checkbox" required style="margin-top:.25rem;"/>
+              <span>I understand that all Training and SIWES activities are conducted <strong>physically on-site</strong> at Ginga Plaza, Sabongari, Jega.</span>
             </label>
+            <label style="display:flex;align-items:flex-start;gap:.6rem;font-size:.82rem;color:#991B1B;margin-bottom:1.25rem;cursor:pointer;">
+              <input id="r-agree-refund" type="checkbox" required style="margin-top:.25rem;"/>
+              <span>I agree and accept that my <strong>SIWES fee (₦10,000) / Training fee is strictly NON-REFUNDABLE</strong> once paid.</span>
+            </label>
+
             <button type="submit" id="reg-btn" class="yt-btn yt-btn-gold yt-btn-full">Submit Enrollment →</button>
           </form>
 
           <div id="google-wrap" style="margin-top:1rem;display:none;">
-            <div style="text-align:center;font-size:.76rem;color:var(--yt-muted);margin-bottom:.6rem;">or sign up faster with</div>
+            <div style="text-align:center;font-size:.76rem;color:var(--yt-muted);margin-bottom:.6rem;">or continue with</div>
             <button type="button" id="google-btn" class="yt-btn yt-btn-outline yt-btn-full">Sign Up with Google</button>
           </div>
         </div>
 
-        <aside>
+        <aside style="display:grid;gap:1.2rem;">
           <div class="bank-box">
-            <div class="yt-badge yt-badge-gold" style="margin-bottom:.75rem;">Payment Information</div>
-            <h3 style="font-family:var(--yt-font-d);font-size:1.15rem;margin-bottom:.75rem;">Course Fee Payment</h3>
-            <div class="bank-row"><span style="color:rgba(255,255,255,.55);">Bank</span><strong id="bk-name">—</strong></div>
-            <div class="bank-row"><span style="color:rgba(255,255,255,.55);">Account Name</span><strong id="bk-acct">—</strong></div>
-            <div class="bank-row"><span style="color:rgba(255,255,255,.55);">Account Number</span><strong id="bk-num">—</strong></div>
-            <p id="bk-note" style="font-size:.78rem;color:rgba(255,255,255,.6);margin-top:.8rem;line-height:1.6;"></p>
-            <a href="https://wa.me/2348160452233?text=Hello%20YELLOWTECH%20%26%20ICT%20CENTER%2C%20I%20want%20to%20confirm%20course%20payment%20details." target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm yt-btn-full" style="margin-top:1rem;">Confirm on WhatsApp</a>
+            <div class="yt-badge yt-badge-gold" style="margin-bottom:.7rem;">Official Transfer Account</div>
+            <h3 style="font-family:var(--yt-font-d);font-size:1.15rem;margin-bottom:.75rem;" id="bk-heading">Pay Training Fee</h3>
+            <div class="bank-row"><span style="color:rgba(255,255,255,.55);">Bank Name</span><strong style="color:var(--yt-gold);">OPAY</strong></div>
+            <div class="bank-row">
+              <span style="color:rgba(255,255,255,.55);">Account Number</span>
+              <div style="display:flex;align-items:center;gap:.45rem;">
+                <strong id="bk-num" style="font-size:1.05rem;letter-spacing:.05em;">8032744666</strong>
+                <button type="button" onclick="copyAcct()" class="yt-btn yt-btn-gold yt-btn-sm" style="padding:.22rem .55rem;font-size:.7rem;">Copy</button>
+              </div>
+            </div>
+            <div class="bank-row"><span style="color:rgba(255,255,255,.55);">Account Name</span><strong style="text-align:right;">MJ GLOBAL TECHNOLOGY, JEGA</strong></div>
+            <div class="bank-row" id="bk-siwes-fee-row" style="display:none;"><span style="color:rgba(255,255,255,.55);">SIWES Fee</span><strong style="color:var(--yt-gold);font-size:1.05rem;">₦10,000 (Non-Refundable)</strong></div>
+            <p style="font-size:.78rem;color:rgba(255,255,255,.65);margin-top:.85rem;line-height:1.6;">
+              Send your receipt on WhatsApp after transfer. After Admin approval, your <strong>Acknowledgement PDF</strong> and <strong>Approval / SIWES Acceptance Letter PDF</strong> will unlock inside your portal.
+            </p>
+            <a href="https://wa.me/2348160452233?text=Assalamu%20Alaikum%2C%20I%20just%20made%20a%20payment%20to%20OPAY%208032744666%20(MJ%20GLOBAL%20TECHNOLOGY%2C%20JEGA)." target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm yt-btn-full" style="margin-top:.95rem;">💬 Send Receipt on WhatsApp</a>
+          </div>
+
+          <div class="yt-card" id="siwes-guide-card">
+            <h3 style="font-family:var(--yt-font-d);font-size:1.05rem;margin-bottom:.7rem;">SIWES Procedure (Before Completion)</h3>
+            <ol id="siwes-steps-list" style="padding-left:1.15rem;font-size:.82rem;color:var(--yt-muted);display:grid;gap:.45rem;"></ol>
           </div>
 
           <div class="yt-card">
-            <h3 style="font-family:var(--yt-font-d);font-size:1.05rem;margin-bottom:.75rem;">What happens next?</h3>
-            <ol style="padding-left:1.2rem;font-size:.86rem;color:var(--yt-muted);display:grid;gap:.55rem;">
-              <li>You are sent to the <strong>Pending Approval Gate</strong> (<code>pending.html</code>) with your unique reference ID.</li>
-              <li><strong>Ibrahim Nasir (Manager &amp; Instructor)</strong> reviews your registration and payment proof.</li>
-              <li>Once approved in the Admin Panel, your <strong>Student Dashboard</strong> unlocks automatically on any device!</li>
-            </ol>
+            <h3 style="font-family:var(--yt-font-d);font-size:1.02rem;margin-bottom:.5rem;">After You Submit</h3>
+            <p style="font-size:.83rem;color:var(--yt-muted);line-height:1.65;">
+              1. You land on the <strong>Pending Approval Gate</strong>.<br/>
+              2. Once Admin approves you, your <strong>Student Dashboard</strong> opens automatically.<br/>
+              3. Upload your <strong>passport photo, personal data &amp; referee info</strong>.<br/>
+              4. Download your official <strong>Acknowledgement PDF</strong> &amp; <strong>Approval / SIWES Acceptance Letter PDF</strong>.
+            </p>
           </div>
         </aside>
       </div>
@@ -110,24 +201,42 @@
   const cfg = window.YELLOWTECH_CONFIG;
   YT.renderDemoBanner('demo-banner');
 
-  // Populate courses from central config
   const sel = document.getElementById('r-program');
-  sel.innerHTML = '<option value="">Select a program...</option>' +
+  sel.innerHTML = '<option value="">Select a course...</option>' +
     cfg.courses.map((c) => `<option value="${c.name}">${c.name} (${c.duration} · ${c.fee})</option>`).join('');
 
-  // Preselect course from URL query ?course=
+  document.getElementById('siwes-steps-list').innerHTML = cfg.siwesProcedure.map((s) => `<li>${s.label}</li>`).join('');
+
+  let currentTrack = 'training';
+  function setTrack(track) {
+    currentTrack = track === 'siwes' ? 'siwes' : 'training';
+    const isSiwes = currentTrack === 'siwes';
+    document.getElementById('tab-training').classList.toggle('on', !isSiwes);
+    document.getElementById('tab-siwes').classList.toggle('on', isSiwes);
+    document.getElementById('training-fields').style.display = isSiwes ? 'none' : 'block';
+    document.getElementById('siwes-fields').style.display = isSiwes ? 'block' : 'none';
+    document.getElementById('bk-siwes-fee-row').style.display = isSiwes ? 'flex' : 'none';
+    document.getElementById('bk-heading').textContent = isSiwes ? 'Pay SIWES Fee (₦10,000)' : 'Pay Training Fee';
+    document.getElementById('reg-btn').textContent = isSiwes ? 'Submit SIWES Registration (₦10,000) →' : 'Submit Training Enrollment →';
+
+    // Toggle required fields cleanly
+    sel.required = !isSiwes;
+    ['s-inst', 's-dept', 's-matric', 's-level', 's-dur', 's-start', 's-end'].forEach((id) => {
+      document.getElementById(id).required = isSiwes;
+    });
+  }
+
+  function copyAcct() {
+    navigator.clipboard?.writeText('8032744666').then(() => ytToast('Account number 8032744666 copied!')).catch(() => ytToast('OPAY: 8032744666'));
+  }
+
   const params = new URLSearchParams(location.search);
+  if (params.get('track') === 'siwes') setTrack('siwes');
   const preCourse = params.get('course');
   if (preCourse) {
     const match = cfg.courses.find((c) => c.id === preCourse || c.name.toLowerCase() === preCourse.toLowerCase());
     if (match) sel.value = match.name;
   }
-
-  // Bank details
-  document.getElementById('bk-name').textContent = cfg.payment.bankName;
-  document.getElementById('bk-acct').textContent = cfg.payment.accountName;
-  document.getElementById('bk-num').textContent = cfg.payment.accountNumber;
-  document.getElementById('bk-note').textContent = cfg.payment.note;
 
   let googleUser = null;
   if (YT.isLive && YT.auth) {
@@ -144,7 +253,6 @@
           document.getElementById('password-row').style.display = 'none';
           document.getElementById('r-pass').required = false;
           document.getElementById('r-pass2').required = false;
-          ytToast('Complete your enrollment details below.');
         }
       });
     }
@@ -175,25 +283,19 @@
       document.getElementById('password-row').style.display = 'none';
       document.getElementById('r-pass').required = false;
       document.getElementById('r-pass2').required = false;
-      ytToast('Google account connected! Fill your phone & course to finish.');
-    } catch (err) {
-      showErr(err.message || 'Google Sign-In failed.');
-    }
+      ytToast('Google account connected! Complete the fields below.');
+    } catch (err) { showErr(err.message || 'Google Sign-In failed.'); }
   });
 
   document.getElementById('reg-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     document.getElementById('reg-err').style.display = 'none';
-    const fname = document.getElementById('r-fname').value.trim();
-    const lname = document.getElementById('r-lname').value.trim();
-    const name = `${fname} ${lname}`.trim();
+    const isSiwes = currentTrack === 'siwes';
+    const name = `${document.getElementById('r-fname').value.trim()} ${document.getElementById('r-lname').value.trim()}`.trim();
     const email = document.getElementById('r-email').value.trim();
     const phone = document.getElementById('r-phone').value.trim();
-    const program = sel.value;
-    const locationVal = document.getElementById('r-location').value.trim();
-    const paymentRef = document.getElementById('r-payref').value.trim();
-    const bio = document.getElementById('r-bio').value.trim();
-    const courseObj = cfg.courses.find((c) => c.name === program);
+    const program = isSiwes ? 'SIWES Industrial Training' : sel.value;
+    const courseObj = !isSiwes ? cfg.courses.find((c) => c.name === program) : null;
 
     if (!googleUser) {
       const p1 = document.getElementById('r-pass').value;
@@ -201,33 +303,45 @@
       if (p1 !== p2) { showErr('Passwords do not match.'); return; }
     }
 
+    const payload = {
+      studentType: currentTrack,
+      name, email, phone, program,
+      amount: isSiwes ? '₦10,000' : (courseObj ? courseObj.fee : ''),
+      location: document.getElementById('r-location').value.trim(),
+      paymentRef: document.getElementById('r-payref').value.trim(),
+      bio: document.getElementById('r-bio').value.trim(),
+      nonRefundableAgreed: document.getElementById('r-agree-refund').checked,
+      physicalTrainingAgreed: document.getElementById('r-agree-physical').checked,
+      siwes: isSiwes ? {
+        institution: document.getElementById('s-inst').value.trim(),
+        department: document.getElementById('s-dept').value.trim(),
+        matricNo: document.getElementById('s-matric').value.trim(),
+        level: document.getElementById('s-level').value,
+        duration: document.getElementById('s-dur').value,
+        startDate: document.getElementById('s-start').value,
+        endDate: document.getElementById('s-end').value,
+        unit: document.getElementById('s-unit').value.trim(),
+        coordinatorName: document.getElementById('s-coord').value.trim(),
+        coordinatorPhone: document.getElementById('s-coord-ph').value.trim(),
+        coordinatorEmail: ''
+      } : null
+    };
+
     const btn = document.getElementById('reg-btn');
     btn.disabled = true;
-    btn.textContent = 'Submitting Enrollment...';
-
+    btn.textContent = 'Submitting...';
     try {
       if (googleUser) {
-        await YT.completeGoogleEnrollment(googleUser, {
-          name, phone, program, location: locationVal, bio, paymentRef
-        });
+        await YT.completeGoogleEnrollment(googleUser, payload);
       } else {
-        await YT.registerStudent({
-          name,
-          email,
-          password: document.getElementById('r-pass').value,
-          phone,
-          program,
-          location: locationVal,
-          bio,
-          paymentRef,
-          amount: courseObj ? courseObj.fee : ''
-        });
+        payload.password = document.getElementById('r-pass').value;
+        await YT.registerStudent(payload);
       }
       location.href = 'pending.html';
     } catch (err) {
-      showErr(err.message || 'Registration failed. Please check your details.');
+      showErr(err.message || 'Registration failed.');
       btn.disabled = false;
-      btn.textContent = 'Submit Enrollment →';
+      setTrack(currentTrack);
     }
   });
 </script>

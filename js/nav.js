@@ -111,9 +111,10 @@
           <a href="gallery.html" class="yt-drawer-link${activeCls('gallery.html')}"><span class="yt-drawer-ico">🖼️</span>Gallery</a>
           <a href="chatbot.html" class="yt-drawer-link${activeCls('chatbot.html')}"><span class="yt-drawer-ico">🤖</span>Smart Assistant</a>
           <a href="contact.html" class="yt-drawer-link${activeCls('contact.html')}"><span class="yt-drawer-ico">📞</span>Contact Us</a>
-          <div class="yt-drawer-lbl">Student Portal</div>
-          <a href="register.html" class="yt-drawer-link${activeCls('register.html')}"><span class="yt-drawer-ico">📝</span>Register / Enroll</a>
-          <a href="login.html" class="yt-drawer-link${activeCls('login.html')}"><span class="yt-drawer-ico">🔑</span>Student Login</a>
+          <div class="yt-drawer-lbl">Student &amp; SIWES Portal</div>
+          <a href="register.html" class="yt-drawer-link${activeCls('register.html')}"><span class="yt-drawer-ico">📝</span>Training Registration</a>
+          <a href="register.html?track=siwes" class="yt-drawer-link"><span class="yt-drawer-ico">🏫</span>SIWES Registration (₦10,000)</a>
+          <a href="login.html" class="yt-drawer-link${activeCls('login.html')}"><span class="yt-drawer-ico">🔑</span>Student / SIWES Login</a>
           <a href="student-dashboard.html" class="yt-drawer-link${activeCls('student-dashboard.html')}"><span class="yt-drawer-ico">📊</span>Student Dashboard</a>
           <div class="yt-drawer-lbl">Administration</div>
           <a href="admin.html" class="yt-drawer-link${activeCls('admin.html')}"><span class="yt-drawer-ico">🛡️</span>Admin Panel</a>
@@ -140,12 +141,12 @@
                 <span class="yt-brand-sub">&amp; ICT Center</span>
               </span>
             </a>
-            <p style="font-size:.86rem;line-height:1.7;max-width:320px;">
-              Empowering Jega and Kebbi State with practical ICT training, software engineering, cybersecurity, AI education, and reliable digital services.
+            <p style="font-size:.86rem;line-height:1.7;max-width:340px;">
+              Physical ICT training, SIWES industrial attachment, software engineering, cybersecurity, AI education, and digital services in Jega, Kebbi State.
             </p>
-            <p style="font-size:.78rem;color:rgba(255,255,255,.5);margin-top:.75rem;">
-              CEO &amp; Owner: <strong style="color:#fff;">${b.ceo}</strong><br/>
-              Manager &amp; Lead Instructor: <strong style="color:#fff;">${b.manager}</strong>
+            <p style="font-size:.78rem;color:rgba(255,255,255,.58);margin-top:.75rem;line-height:1.65;">
+              CEO &amp; Owner (Yellowtech): <strong style="color:#fff;">${b.ceo}</strong><br/>
+              Manager &amp; Instructor · <span style="color:var(--yt-gold);">CEO, MJ GLOBAL TECHNOLOGY, JEGA (2nd Branch)</span>: <strong style="color:#fff;">${b.manager}</strong>
             </p>
           </div>
           <div>

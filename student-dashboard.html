@@ -12,14 +12,27 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    .dash-hero{background:var(--yt-dark);color:#fff;padding:2.6rem 0;border-bottom:2px solid var(--yt-gold);}
-    .dash-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:1.5rem;align-items:start;}
-    .kpi{background:var(--yt-card);border:1px solid var(--yt-border);border-radius:18px;padding:1.25rem;}
-    .kpi span{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--yt-muted);font-weight:700;}
-    .kpi strong{display:block;font-family:var(--yt-font-d);font-size:1.35rem;margin-top:.2rem;color:var(--yt-ink);}
-    .mod-item{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.8rem 1rem;border-radius:12px;background:var(--yt-bg);border:1px solid var(--yt-border);margin-bottom:.6rem;font-size:.88rem;}
-    .ann-item{padding:.9rem 0;border-bottom:1px solid var(--yt-border);}
+    .dash-hero{background:var(--yt-dark);color:#fff;padding:2.4rem 0;border-bottom:2px solid var(--yt-gold);}
+    .dash-hero-inner{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;}
+    .hero-av{width:78px;height:78px;border-radius:18px;border:2.5px solid var(--yt-gold);object-fit:cover;object-position:top;background:var(--yt-dark-2);display:flex;align-items:center;justify-content:center;font-family:var(--yt-font-d);font-size:1.7rem;color:var(--yt-gold);flex-shrink:0;overflow:hidden;}
+    .hero-av img{width:100%;height:100%;object-fit:cover;object-position:top;}
+    .dash-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:1.4rem;align-items:start;}
+    .kpi{background:var(--yt-card);border:1px solid var(--yt-border);border-radius:18px;padding:1.15rem;}
+    .kpi span{font-size:.69rem;text-transform:uppercase;letter-spacing:.08em;color:var(--yt-muted);font-weight:700;}
+    .kpi strong{display:block;font-family:var(--yt-font-d);font-size:1.22rem;margin-top:.2rem;color:var(--yt-ink);}
+    .doc-card{background:linear-gradient(135deg,#0B0D11,#1A2030);color:#fff;border:1.5px solid rgba(245,184,0,.4);border-radius:20px;padding:1.4rem;}
+    .mod-item{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.78rem 1rem;border-radius:12px;background:var(--yt-bg);border:1px solid var(--yt-border);margin-bottom:.55rem;font-size:.87rem;}
+    .chk-item{display:flex;align-items:center;gap:.75rem;padding:.68rem .9rem;border-radius:12px;border:1px solid var(--yt-border);background:var(--yt-bg);margin-bottom:.5rem;font-size:.86rem;}
+    .chk-item.done{background:var(--yt-ok-soft);border-color:rgba(5,150,105,.3);}
+    .chk-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;flex-shrink:0;background:#E5E7EB;color:#6B7280;}
+    .chk-item.done .chk-dot{background:var(--yt-ok);color:#fff;}
+    .sec-sub{font-family:var(--yt-font-d);font-size:.98rem;color:var(--yt-gold-deep);margin:1.1rem 0 .65rem;padding-top:.85rem;border-top:1px solid var(--yt-border);}
+    .photo-box{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;padding:1rem;border-radius:14px;background:var(--yt-bg);border:1px dashed var(--yt-border);margin-bottom:1.1rem;}
+    .photo-prev{width:88px;height:96px;border-radius:12px;object-fit:cover;object-position:top;border:2px solid var(--yt-gold);background:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--yt-muted);overflow:hidden;flex-shrink:0;}
+    .photo-prev img{width:100%;height:100%;object-fit:cover;object-position:top;}
+    .ann-item{padding:.8rem 0;border-bottom:1px solid var(--yt-border);}
     .ann-item:last-child{border-bottom:none;}
     @media(max-width:920px){.dash-grid{grid-template-columns:1fr;}}
   </style>
@@ -29,72 +42,189 @@
 
 <main class="yt-page">
   <section class="dash-hero">
-    <div class="yt-wrap" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-      <div>
-        <div class="yt-badge yt-badge-active" id="d-status-badge" style="margin-bottom:.6rem;">Approved Student</div>
-        <h1 style="font-family:var(--yt-font-d);font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;">Welcome, <span id="d-name" style="color:var(--yt-gold);">Student</span></h1>
-        <p style="font-size:.88rem;color:rgba(255,255,255,.65);margin-top:.2rem;">Student ID: <strong id="d-ref" style="color:#fff;">—</strong> · Program: <strong id="d-prog-top" style="color:#fff;">—</strong></p>
+    <div class="yt-wrap dash-hero-inner">
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <div class="hero-av" id="d-avatar">YT</div>
+        <div>
+          <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.4rem;">
+            <span class="yt-badge yt-badge-active" id="d-status-badge">Approved</span>
+            <span class="yt-badge yt-badge-gold" id="d-type-badge">Student</span>
+          </div>
+          <h1 style="font-family:var(--yt-font-d);font-size:clamp(1.45rem,3vw,2.15rem);font-weight:800;">Welcome, <span id="d-name" style="color:var(--yt-gold);">Student</span></h1>
+          <p style="font-size:.84rem;color:rgba(255,255,255,.68);">Ref: <strong id="d-ref" style="color:#fff;">—</strong> · <span id="d-prog-top">—</span></p>
+        </div>
       </div>
-      <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
-        <a href="chatbot.html" class="yt-btn yt-btn-outline-light yt-btn-sm">🤖 Smart Assistant</a>
+      <div style="display:flex;gap:.55rem;flex-wrap:wrap;">
+        <a href="chatbot.html" class="yt-btn yt-btn-outline-light yt-btn-sm">🤖 Assistant</a>
         <button type="button" id="d-logout" class="yt-btn yt-btn-gold yt-btn-sm">Sign Out</button>
       </div>
     </div>
   </section>
 
-  <section class="yt-section" style="padding-top:2.2rem;">
+  <section class="yt-section" style="padding-top:2rem;">
     <div class="yt-wrap">
       <div id="demo-banner"></div>
-      <div id="dash-loading" class="yt-card" style="text-align:center;padding:3rem;color:var(--yt-muted);">Verifying your access...</div>
+      <div id="dash-loading" class="yt-card" style="text-align:center;padding:3rem;color:var(--yt-muted);">Verifying your approval status...</div>
 
       <div id="dash-body" style="display:none;">
-        <div class="yt-grid-4" style="margin-bottom:1.5rem;">
-          <div class="kpi"><span>Enrollment Status</span><strong id="k-status">—</strong></div>
+        <!-- Non-refundable / Physical reminder -->
+        <div class="yt-alert yt-alert-info" style="font-size:.83rem;">
+          <strong>Center Policy:</strong> All training and SIWES sessions hold <strong>physically on-site</strong> at Ginga Plaza, Sabongari, Jega (2nd Branch: <strong>MJ GLOBAL TECHNOLOGY, JEGA</strong>). Official transfer account: <strong>OPAY · 8032744666 · MJ GLOBAL TECHNOLOGY, JEGA</strong>. All fees (including ₦10,000 SIWES fee) are <strong>NON-REFUNDABLE</strong>.
+        </div>
+
+        <div class="yt-grid-4" style="margin-bottom:1.4rem;">
+          <div class="kpi"><span>Status</span><strong id="k-status">—</strong></div>
           <div class="kpi"><span>Payment Status</span><strong id="k-pay">—</strong></div>
-          <div class="kpi"><span>Program Duration</span><strong id="k-dur">—</strong></div>
-          <div class="kpi"><span>Certificate</span><strong id="k-cert">In Progress</strong></div>
+          <div class="kpi"><span>Profile Complete</span><strong id="k-prof">—</strong></div>
+          <div class="kpi"><span id="k-last-lbl">Certificate</span><strong id="k-last">In Progress</strong></div>
+        </div>
+
+        <!-- OFFICIAL PDF DOCUMENTS (Strictly unlocked after Admin approval!) -->
+        <div class="doc-card" style="margin-bottom:1.5rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <div>
+              <div class="yt-badge yt-badge-active" style="margin-bottom:.45rem;">✅ Approved &amp; Unlocked</div>
+              <h2 style="font-family:var(--yt-font-d);font-size:1.3rem;color:#fff;">Official Downloadable PDF Letters</h2>
+              <p style="font-size:.84rem;color:rgba(255,255,255,.7);">Upload your passport photo &amp; complete your personal/referee data below first so they appear neatly inside your PDFs.</p>
+            </div>
+            <div style="display:flex;gap:.65rem;flex-wrap:wrap;">
+              <button type="button" class="yt-btn yt-btn-gold yt-btn-sm" onclick="downloadAck()">📄 Registration Acknowledgement PDF</button>
+              <button type="button" class="yt-btn yt-btn-outline-light yt-btn-sm" id="btn-approval-pdf" style="display:none;" onclick="downloadApproval()">📜 Training Approval Letter PDF</button>
+              <button type="button" class="yt-btn yt-btn-outline-light yt-btn-sm" id="btn-siwes-pdf" style="display:none;" onclick="downloadSiwes()">🏫 SIWES Acceptance Letter PDF</button>
+            </div>
+          </div>
         </div>
 
         <div class="dash-grid">
           <div style="display:grid;gap:1.5rem;">
-            <div class="yt-card">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;">
-                <h2 style="font-family:var(--yt-font-d);font-size:1.25rem;">Your Course Roadmap</h2>
+            <!-- SIWES-ONLY: Procedure & Completion Checklist -->
+            <div class="yt-card" id="siwes-checklist-card" style="display:none;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.75rem;">
+                <div>
+                  <h2 style="font-family:var(--yt-font-d);font-size:1.22rem;">SIWES Procedure &amp; Completion Checklist</h2>
+                  <p style="font-size:.82rem;color:var(--yt-muted);">Everything you must complete before finishing your SIWES attachment.</p>
+                </div>
+                <span class="yt-badge yt-badge-gold" id="siwes-progress-badge">0 / 8 Done</span>
+              </div>
+              <div id="siwes-checklist"></div>
+            </div>
+
+            <!-- TRAINING-ONLY: Course Roadmap -->
+            <div class="yt-card" id="training-roadmap-card" style="display:none;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.75rem;">
+                <h2 style="font-family:var(--yt-font-d);font-size:1.22rem;">Your Physical Training Roadmap</h2>
                 <span class="yt-badge yt-badge-gold" id="d-prog-badge">—</span>
               </div>
-              <p id="d-prog-desc" style="font-size:.88rem;color:var(--yt-muted);margin-bottom:1rem;"></p>
+              <p id="d-prog-desc" style="font-size:.86rem;color:var(--yt-muted);margin-bottom:.9rem;"></p>
               <div id="d-modules"></div>
             </div>
 
+            <!-- PASSPORT PHOTO, PERSONAL DATA, NEXT OF KIN, REFEREE (& SIWES DETAILS) -->
             <div class="yt-card">
-              <h2 style="font-family:var(--yt-font-d);font-size:1.25rem;margin-bottom:.85rem;">Learning Resources &amp; Materials</h2>
-              <div id="d-lessons"><p style="color:var(--yt-muted);font-size:.86rem;">Loading approved materials...</p></div>
+              <h2 style="font-family:var(--yt-font-d);font-size:1.25rem;margin-bottom:.25rem;">Complete Student Profile, Photo &amp; Referee Data</h2>
+              <p style="font-size:.84rem;color:var(--yt-muted);margin-bottom:1rem;">Required for official records, SIWES/Training documentation, and embedding your passport photo on PDF letters.</p>
+
+              <div class="photo-box">
+                <div class="photo-prev" id="photo-preview">No Photo</div>
+                <div style="flex:1;min-width:200px;">
+                  <strong style="display:block;font-size:.9rem;margin-bottom:.2rem;">Passport Photograph</strong>
+                  <p style="font-size:.78rem;color:var(--yt-muted);margin-bottom:.55rem;">Upload a clear front-facing photo (JPG, PNG, or WebP). Automatically resized &amp; saved securely.</p>
+                  <input type="file" id="photo-input" accept="image/*" style="display:none;"/>
+                  <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" onclick="document.getElementById('photo-input').click()">📷 Upload Passport Photo</button>
+                  <span id="photo-status" style="font-size:.78rem;color:var(--yt-ok);margin-left:.5rem;"></span>
+                </div>
+              </div>
+
+              <form id="prof-form">
+                <div class="sec-sub" style="margin-top:0;padding-top:0;border-top:none;">1. Personal Data</div>
+                <div class="yt-form-row">
+                  <div class="yt-field"><label for="p-name">Full Name *</label><input id="p-name" type="text" required/></div>
+                  <div class="yt-field"><label for="p-phone">Phone / WhatsApp *</label><input id="p-phone" type="tel" required/></div>
+                </div>
+                <div class="yt-form-row">
+                  <div class="yt-field"><label for="p-dob">Date of Birth *</label><input id="p-dob" type="date" required/></div>
+                  <div class="yt-field"><label for="p-gender">Gender *</label>
+                    <select id="p-gender" required>
+                      <option value="">Select...</option>
+                      <option>Male</option><option>Female</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="yt-form-row">
+                  <div class="yt-field"><label for="p-state">State of Origin *</label><input id="p-state" type="text" required placeholder="e.g. Kebbi"/></div>
+                  <div class="yt-field"><label for="p-addr">Residential Address *</label><input id="p-addr" type="text" required placeholder="House/Area, Town"/></div>
+                </div>
+
+                <div class="sec-sub">2. Next of Kin</div>
+                <div class="yt-form-row">
+                  <div class="yt-field"><label for="nok-name">Next of Kin Name</label><input id="nok-name" type="text" placeholder="Full name"/></div>
+                  <div class="yt-field"><label for="nok-rel">Relationship</label><input id="nok-rel" type="text" placeholder="e.g. Father / Mother / Brother"/></div>
+                </div>
+                <div class="yt-field"><label for="nok-phone">Next of Kin Phone</label><input id="nok-phone" type="tel" placeholder="+234..."/></div>
+
+                <div class="sec-sub">3. Referee / Guarantor Details</div>
+                <div class="yt-form-row">
+                  <div class="yt-field"><label for="ref-name">Referee Full Name *</label><input id="ref-name" type="text" required placeholder="Full name of referee"/></div>
+                  <div class="yt-field"><label for="ref-phone">Referee Phone *</label><input id="ref-phone" type="tel" required placeholder="+234..."/></div>
+                </div>
+                <div class="yt-form-row">
+                  <div class="yt-field"><label for="ref-org">Organization / Occupation</label><input id="ref-org" type="text" placeholder="e.g. Civil Servant / Lecturer / Business"/></div>
+                  <div class="yt-field"><label for="ref-rel">Relationship</label><input id="ref-rel" type="text" placeholder="e.g. Mentor / Family Friend / HOD"/></div>
+                </div>
+                <div class="yt-form-row">
+                  <div class="yt-field"><label for="ref-email">Referee Email (optional)</label><input id="ref-email" type="email" placeholder="referee@example.com"/></div>
+                  <div class="yt-field"><label for="ref-addr">Referee Address</label><input id="ref-addr" type="text" placeholder="Town / Office address"/></div>
+                </div>
+
+                <!-- SIWES-ONLY DETAILS EDITOR -->
+                <div id="siwes-edit-section" style="display:none;">
+                  <div class="sec-sub">4. SIWES Institution &amp; Coordinator Details</div>
+                  <div class="yt-field"><label for="es-inst">Institution</label><input id="es-inst" type="text"/></div>
+                  <div class="yt-form-row">
+                    <div class="yt-field"><label for="es-dept">Department</label><input id="es-dept" type="text"/></div>
+                    <div class="yt-field"><label for="es-matric">Matric Number</label><input id="es-matric" type="text"/></div>
+                  </div>
+                  <div class="yt-form-row">
+                    <div class="yt-field"><label for="es-level">Level</label><input id="es-level" type="text"/></div>
+                    <div class="yt-field"><label for="es-dur">SIWES Duration</label><input id="es-dur" type="text"/></div>
+                  </div>
+                  <div class="yt-form-row">
+                    <div class="yt-field"><label for="es-start">Start Date</label><input id="es-start" type="date"/></div>
+                    <div class="yt-field"><label for="es-end">End Date</label><input id="es-end" type="date"/></div>
+                  </div>
+                  <div class="yt-field"><label for="es-unit">Attachment Unit</label><input id="es-unit" type="text" placeholder="e.g. General ICT, Software, Networking"/></div>
+                  <div class="yt-form-row">
+                    <div class="yt-field"><label for="es-cname">Institution Coordinator Name</label><input id="es-cname" type="text"/></div>
+                    <div class="yt-field"><label for="es-cphone">Coordinator Phone</label><input id="es-cphone" type="tel"/></div>
+                  </div>
+                  <div class="yt-field"><label for="es-cemail">Coordinator Email (optional)</label><input id="es-cemail" type="email"/></div>
+                </div>
+
+                <button type="submit" id="save-prof-btn" class="yt-btn yt-btn-gold yt-btn-full" style="margin-top:.5rem;">Save All Profile &amp; Referee Data →</button>
+              </form>
             </div>
 
+            <!-- Gated Resources -->
             <div class="yt-card">
-              <h2 style="font-family:var(--yt-font-d);font-size:1.25rem;margin-bottom:.85rem;">Update My Profile</h2>
-              <form id="prof-form">
-                <div class="yt-form-row">
-                  <div class="yt-field"><label for="p-name">Full Name</label><input id="p-name" type="text" required/></div>
-                  <div class="yt-field"><label for="p-phone">Phone / WhatsApp</label><input id="p-phone" type="tel" required/></div>
-                </div>
-                <div class="yt-field"><label for="p-loc">Town / Address</label><input id="p-loc" type="text"/></div>
-                <div class="yt-field"><label for="p-bio">Short Bio / Goal</label><textarea id="p-bio" rows="2"></textarea></div>
-                <button type="submit" class="yt-btn yt-btn-dark yt-btn-sm">Save Profile Changes</button>
-              </form>
+              <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:.8rem;">Approved Guides &amp; Resources</h2>
+              <div id="d-lessons"><p style="color:var(--yt-muted);font-size:.86rem;">Loading resources...</p></div>
             </div>
           </div>
 
-          <aside style="display:grid;gap:1.5rem;">
+          <aside style="display:grid;gap:1.4rem;">
             <div class="yt-card">
-              <h3 style="font-family:var(--yt-font-d);font-size:1.1rem;margin-bottom:.6rem;">Announcements</h3>
+              <h3 style="font-family:var(--yt-font-d);font-size:1.08rem;margin-bottom:.55rem;">Announcements</h3>
               <div id="d-ann"><p style="color:var(--yt-muted);font-size:.85rem;">No announcements yet.</p></div>
             </div>
 
             <div class="yt-card" style="background:var(--yt-dark);color:#fff;border-color:rgba(245,184,0,.28);">
-              <h3 style="font-family:var(--yt-font-d);font-size:1.05rem;color:var(--yt-gold);margin-bottom:.5rem;">Need Help?</h3>
-              <p style="font-size:.84rem;color:rgba(255,255,255,.7);margin-bottom:.9rem;">Reach your instructor, <strong>Ibrahim Nasir</strong>, directly for class schedule, assignments, or certificate support.</p>
-              <a href="https://wa.me/2348160452233" target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm yt-btn-full">💬 WhatsApp Instructor</a>
+              <h3 style="font-family:var(--yt-font-d);font-size:1.05rem;color:var(--yt-gold);margin-bottom:.45rem;">Center Management</h3>
+              <p style="font-size:.82rem;color:rgba(255,255,255,.72);margin-bottom:.85rem;line-height:1.6;">
+                <strong>CEO &amp; Owner (Yellowtech):</strong> Dr. Mudassir Nasir<br/>
+                <strong>Manager &amp; Instructor · CEO (MJ GLOBAL TECHNOLOGY, JEGA):</strong> Ibrahim Nasir<br/>
+                <strong>Venue:</strong> Ginga Plaza, Sabongari, Jega
+              </p>
+              <a href="https://wa.me/2348160452233" target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm yt-btn-full">💬 WhatsApp Ibrahim Nasir</a>
             </div>
           </aside>
         </div>
@@ -107,109 +237,234 @@
 
 <script src="js/config.js"></script>
 <script src="js/firebase.js"></script>
+<script src="js/pdf-docs.js"></script>
 <script src="js/nav.js"></script>
 <script>
   const cfg = window.YELLOWTECH_CONFIG;
   const esc = YT.escapeHtml;
   YT.renderDemoBanner('demo-banner');
   let activeStudent = null;
+  let pendingPhotoDataUrl = null;
 
-  async function loadGatedResources(studentProgram) {
-    let lessons = [];
-    let anns = [];
+  function downloadAck() { if (activeStudent) YTPDF.downloadAcknowledgementPDF(activeStudent); }
+  function downloadApproval() { if (activeStudent) YTPDF.downloadApprovalLetterPDF(activeStudent); }
+  function downloadSiwes() { if (activeStudent) YTPDF.downloadSiwesAcceptancePDF(activeStudent); }
+
+  async function loadGatedResources(stu) {
+    let lessons = [], anns = [];
     if (YT.isLive && YT.db) {
-      try {
-        const lSnap = await YT.db.collection('lessons').orderBy('createdAt', 'desc').get();
-        lessons = lSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      } catch (e) { console.warn('Lessons read error:', e.message); }
-      try {
-        const aSnap = await YT.db.collection('announcements').orderBy('createdAt', 'desc').limit(10).get();
-        anns = aSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      } catch (e) { console.warn('Announcements read error:', e.message); }
+      try { lessons = (await YT.db.collection('lessons').orderBy('createdAt', 'desc').get()).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e) {}
+      try { anns = (await YT.db.collection('announcements').orderBy('createdAt', 'desc').limit(10).get()).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e) {}
     } else {
       lessons = YT.readDemo(YT.DEMO_KEYS.lessons, []);
       anns = YT.readDemo(YT.DEMO_KEYS.announcements, []);
     }
 
-    const filteredLessons = lessons.filter((l) => !l.course || l.course === 'All Programs' || l.course === studentProgram);
-    const lBox = document.getElementById('d-lessons');
-    lBox.innerHTML = filteredLessons.length
-      ? filteredLessons.map((l) => `
+    const matchCourse = stu.studentType === 'siwes' ? 'SIWES Attachment' : stu.program;
+    const filtered = lessons.filter((l) => !l.course || l.course === 'All Programs' || l.course === matchCourse);
+    document.getElementById('d-lessons').innerHTML = filtered.length
+      ? filtered.map((l) => `
         <div class="mod-item">
-          <div>
-            <strong>${esc(l.title)}</strong>
-            <div style="font-size:.75rem;color:var(--yt-muted);">${esc(l.type || 'Resource')} · ${esc(l.course || 'All Programs')}</div>
-          </div>
+          <div><strong>${esc(l.title)}</strong><div style="font-size:.75rem;color:var(--yt-muted);">${esc(l.type || 'Guide')} · ${esc(l.course || 'All Programs')}</div></div>
           ${l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="yt-btn yt-btn-outline yt-btn-sm">Open →</a>` : ''}
         </div>`).join('')
-      : '<p style="color:var(--yt-muted);font-size:.86rem;">No uploaded resources yet for your course. Check back soon!</p>';
+      : '<p style="font-size:.86rem;color:var(--yt-muted);">No extra guides uploaded yet.</p>';
 
-    const aBox = document.getElementById('d-ann');
-    aBox.innerHTML = anns.length
+    document.getElementById('d-ann').innerHTML = anns.length
       ? anns.map((a) => `
         <div class="ann-item">
-          <div style="font-weight:700;font-size:.9rem;">${esc(a.title)}</div>
-          <p style="font-size:.82rem;color:var(--yt-muted);margin-top:.2rem;">${esc(a.body)}</p>
-          <div style="font-size:.7rem;color:var(--yt-muted);margin-top:.3rem;">${YT.fmtDate(a.createdAt)}</div>
+          <div style="font-weight:700;font-size:.89rem;">${esc(a.title)}</div>
+          <p style="font-size:.81rem;color:var(--yt-muted);margin-top:.2rem;">${esc(a.body)}</p>
+          <div style="font-size:.69rem;color:var(--yt-muted);margin-top:.25rem;">${YT.fmtDate(a.createdAt)}</div>
         </div>`).join('')
-      : '<p style="color:var(--yt-muted);font-size:.85rem;">No announcements yet.</p>';
+      : '<p style="font-size:.85rem;color:var(--yt-muted);">No announcements yet.</p>';
+  }
+
+  function renderSiwesChecklist(stu) {
+    const ms = stu.siwesMilestones || {};
+    const statusMap = {
+      registered: true,
+      paid: Boolean(stu.paymentConfirmed),
+      profile: YT.isProfileComplete(stu),
+      accepted: stu.status === 'active' || stu.status === 'completed',
+      introLetter: Boolean(ms.introLetter),
+      attendance: Boolean(ms.attendance),
+      project: Boolean(ms.project),
+      clearance: Boolean(ms.clearance || stu.status === 'completed')
+    };
+    const steps = cfg.siwesProcedure;
+    const doneCount = steps.filter((s) => statusMap[s.key]).length;
+    document.getElementById('siwes-progress-badge').textContent = `${doneCount} / ${steps.length} Done`;
+    document.getElementById('k-last-lbl').textContent = 'SIWES Progress';
+    document.getElementById('k-last').textContent = `${doneCount}/${steps.length} Steps`;
+
+    document.getElementById('siwes-checklist').innerHTML = steps.map((s) => {
+      const done = statusMap[s.key];
+      return `
+        <div class="chk-item ${done ? 'done' : ''}">
+          <span class="chk-dot">${done ? '✓' : '○'}</span>
+          <span style="flex:1;">${esc(s.label)}</span>
+          <span style="font-size:.72rem;font-weight:700;color:${done ? 'var(--yt-ok)' : 'var(--yt-muted)'};">${done ? 'Done' : 'Pending'}</span>
+        </div>`;
+    }).join('');
   }
 
   YT.onAuthReady(async (user) => {
     if (!user) { location.href = 'login.html'; return; }
-    const isAdmin = await YT.isUserAdmin(user.uid);
-    if (isAdmin) { location.href = 'admin.html'; return; }
+    if (await YT.isUserAdmin(user.uid)) { location.href = 'admin.html'; return; }
 
     YT.subscribeStudent(user.uid, (stu) => {
       if (!stu) { location.href = 'register.html?complete=1'; return; }
-      if (stu.status !== 'active' && stu.status !== 'completed') {
-        location.href = 'pending.html';
-        return;
-      }
+      if (stu.status !== 'active' && stu.status !== 'completed') { location.href = 'pending.html'; return; }
+
       activeStudent = stu;
+      const isSiwes = stu.studentType === 'siwes';
+
       document.getElementById('dash-loading').style.display = 'none';
       document.getElementById('dash-body').style.display = 'block';
 
       document.getElementById('d-name').textContent = stu.name || 'Student';
       document.getElementById('d-ref').textContent = stu.refCode || '—';
-      document.getElementById('d-prog-top').textContent = stu.program || '—';
-      document.getElementById('d-prog-badge').textContent = stu.program || '—';
-      document.getElementById('k-status').textContent = stu.status === 'completed' ? 'Completed 🎓' : 'Active ✅';
+      document.getElementById('d-type-badge').textContent = isSiwes ? 'SIWES Student (₦10,000)' : 'Training Student';
+      document.getElementById('d-prog-top').textContent = isSiwes ? (stu.siwes?.institution || 'SIWES Attachment') : (stu.program || '—');
       document.getElementById('d-status-badge').className = stu.status === 'completed' ? 'yt-badge yt-badge-completed' : 'yt-badge yt-badge-active';
-      document.getElementById('d-status-badge').textContent = stu.status === 'completed' ? 'Graduate' : 'Approved Student';
+      document.getElementById('d-status-badge').textContent = stu.status === 'completed' ? (isSiwes ? 'SIWES Completed' : 'Graduate') : 'Approved';
+      document.getElementById('k-status').textContent = stu.status === 'completed' ? 'Completed 🎓' : 'Active ✅';
       document.getElementById('k-pay').textContent = stu.paymentConfirmed ? 'Confirmed ✅' : 'Pending Check';
-      document.getElementById('k-cert').textContent = stu.status === 'completed' ? 'Eligible 🏆' : 'In Progress';
+      document.getElementById('k-prof').textContent = YT.isProfileComplete(stu) ? 'Complete ✅' : 'Incomplete ⚠️';
 
-      const course = cfg.courses.find((c) => c.name === stu.program);
-      document.getElementById('k-dur').textContent = course ? course.duration : '—';
-      document.getElementById('d-prog-desc').textContent = course ? course.summary : 'Your practical hands-on ICT track at YELLOWTECH & ICT CENTER.';
-      document.getElementById('d-modules').innerHTML = course
-        ? course.modules.map((m, i) => `<div class="mod-item"><span><strong>Module ${i + 1}:</strong> ${esc(m)}</span><span class="yt-badge yt-badge-gold">Unlocked</span></div>`).join('')
-        : '<p style="font-size:.86rem;color:var(--yt-muted);">Syllabus will be shared in class.</p>';
+      // Avatar / Photo preview
+      const photo = pendingPhotoDataUrl || stu.photoDataUrl;
+      if (photo) {
+        document.getElementById('d-avatar').innerHTML = `<img src="${photo}" alt="Passport Photo"/>`;
+        document.getElementById('photo-preview').innerHTML = `<img src="${photo}" alt="Passport Photo"/>`;
+      } else {
+        document.getElementById('d-avatar').textContent = (stu.name || 'YT').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+      }
 
+      // Show correct official PDF button
+      document.getElementById('btn-siwes-pdf').style.display = isSiwes ? 'inline-flex' : 'none';
+      document.getElementById('btn-approval-pdf').style.display = isSiwes ? 'none' : 'inline-flex';
+      document.getElementById('siwes-checklist-card').style.display = isSiwes ? 'block' : 'none';
+      document.getElementById('siwes-edit-section').style.display = isSiwes ? 'block' : 'none';
+      document.getElementById('training-roadmap-card').style.display = isSiwes ? 'none' : 'block';
+
+      if (isSiwes) {
+        renderSiwesChecklist(stu);
+        const sw = stu.siwes || {};
+        document.getElementById('es-inst').value = sw.institution || '';
+        document.getElementById('es-dept').value = sw.department || '';
+        document.getElementById('es-matric').value = sw.matricNo || '';
+        document.getElementById('es-level').value = sw.level || '';
+        document.getElementById('es-dur').value = sw.duration || '';
+        document.getElementById('es-start').value = sw.startDate || '';
+        document.getElementById('es-end').value = sw.endDate || '';
+        document.getElementById('es-unit').value = sw.unit || '';
+        document.getElementById('es-cname').value = sw.coordinatorName || '';
+        document.getElementById('es-cphone').value = sw.coordinatorPhone || '';
+        document.getElementById('es-cemail').value = sw.coordinatorEmail || '';
+      } else {
+        const course = cfg.courses.find((c) => c.name === stu.program);
+        document.getElementById('d-prog-badge').textContent = stu.program || '—';
+        document.getElementById('d-prog-desc').textContent = course ? course.summary : 'Physical on-site training at Ginga Plaza, Sabongari, Jega.';
+        document.getElementById('d-modules').innerHTML = course
+          ? course.modules.map((m, i) => `<div class="mod-item"><span><strong>Module ${i + 1}:</strong> ${esc(m)}</span><span class="yt-badge yt-badge-gold">Physical Lab</span></div>`).join('')
+          : '';
+        document.getElementById('k-last').textContent = stu.status === 'completed' ? 'Eligible 🏆' : 'In Progress';
+      }
+
+      // Personal + Next of Kin + Referee
       document.getElementById('p-name').value = stu.name || '';
       document.getElementById('p-phone').value = stu.phone || '';
-      document.getElementById('p-loc').value = stu.location || '';
-      document.getElementById('p-bio').value = stu.bio || '';
+      document.getElementById('p-dob').value = stu.personal?.dob || '';
+      document.getElementById('p-gender').value = stu.personal?.gender || '';
+      document.getElementById('p-state').value = stu.personal?.state || 'Kebbi';
+      document.getElementById('p-addr').value = stu.personal?.address || stu.location || '';
 
-      loadGatedResources(stu.program);
+      document.getElementById('nok-name').value = stu.nextOfKin?.name || '';
+      document.getElementById('nok-rel').value = stu.nextOfKin?.relationship || '';
+      document.getElementById('nok-phone').value = stu.nextOfKin?.phone || '';
+
+      document.getElementById('ref-name').value = stu.referee?.name || '';
+      document.getElementById('ref-phone').value = stu.referee?.phone || '';
+      document.getElementById('ref-org').value = stu.referee?.organization || '';
+      document.getElementById('ref-rel').value = stu.referee?.relationship || '';
+      document.getElementById('ref-email').value = stu.referee?.email || '';
+      document.getElementById('ref-addr').value = stu.referee?.address || '';
+
+      loadGatedResources(stu);
     });
+  });
+
+  document.getElementById('photo-input').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeStudent) return;
+    try {
+      const dataUrl = await YT.compressImageToDataUrl(file, 320, 0.78);
+      pendingPhotoDataUrl = dataUrl;
+      document.getElementById('photo-preview').innerHTML = `<img src="${dataUrl}" alt="Passport Photo"/>`;
+      document.getElementById('d-avatar').innerHTML = `<img src="${dataUrl}" alt="Passport Photo"/>`;
+      await YT.updateStudentData(activeStudent.uid, { photoDataUrl: dataUrl });
+      document.getElementById('photo-status').textContent = '✓ Photo saved!';
+      ytToast('Passport photo uploaded & saved!');
+    } catch (err) {
+      ytToast('Photo error: ' + err.message);
+    }
   });
 
   document.getElementById('prof-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!activeStudent) return;
-    try {
-      await YT.updateStudentProfile(activeStudent.uid, {
-        name: document.getElementById('p-name').value.trim(),
-        phone: document.getElementById('p-phone').value.trim(),
-        location: document.getElementById('p-loc').value.trim(),
-        bio: document.getElementById('p-bio').value.trim()
-      });
-      ytToast('Profile updated successfully!');
-    } catch (err) {
-      ytToast('Update failed: ' + err.message);
+    const btn = document.getElementById('save-prof-btn');
+    btn.disabled = true; btn.textContent = 'Saving...';
+    const isSiwes = activeStudent.studentType === 'siwes';
+    const patch = {
+      name: document.getElementById('p-name').value.trim(),
+      phone: document.getElementById('p-phone').value.trim(),
+      location: document.getElementById('p-addr').value.trim(),
+      personal: {
+        dob: document.getElementById('p-dob').value,
+        gender: document.getElementById('p-gender').value,
+        state: document.getElementById('p-state').value.trim(),
+        address: document.getElementById('p-addr').value.trim()
+      },
+      nextOfKin: {
+        name: document.getElementById('nok-name').value.trim(),
+        relationship: document.getElementById('nok-rel').value.trim(),
+        phone: document.getElementById('nok-phone').value.trim()
+      },
+      referee: {
+        name: document.getElementById('ref-name').value.trim(),
+        phone: document.getElementById('ref-phone').value.trim(),
+        organization: document.getElementById('ref-org').value.trim(),
+        relationship: document.getElementById('ref-rel').value.trim(),
+        email: document.getElementById('ref-email').value.trim(),
+        address: document.getElementById('ref-addr').value.trim()
+      }
+    };
+    if (pendingPhotoDataUrl) patch.photoDataUrl = pendingPhotoDataUrl;
+    if (isSiwes) {
+      patch.siwes = {
+        institution: document.getElementById('es-inst').value.trim(),
+        department: document.getElementById('es-dept').value.trim(),
+        matricNo: document.getElementById('es-matric').value.trim(),
+        level: document.getElementById('es-level').value.trim(),
+        duration: document.getElementById('es-dur').value.trim(),
+        startDate: document.getElementById('es-start').value,
+        endDate: document.getElementById('es-end').value,
+        unit: document.getElementById('es-unit').value.trim(),
+        coordinatorName: document.getElementById('es-cname').value.trim(),
+        coordinatorPhone: document.getElementById('es-cphone').value.trim(),
+        coordinatorEmail: document.getElementById('es-cemail').value.trim()
+      };
     }
+    try {
+      await YT.updateStudentData(activeStudent.uid, patch);
+      ytToast('All profile, referee & photo details saved!');
+    } catch (err) {
+      ytToast('Save failed: ' + err.message);
+    }
+    btn.disabled = false; btn.textContent = 'Save All Profile & Referee Data →';
   });
 
   document.getElementById('d-logout').addEventListener('click', async () => {

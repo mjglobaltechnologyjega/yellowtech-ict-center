@@ -53,11 +53,11 @@
       </div>
 
       <div class="chips">
+        <button class="chip" onclick="ask('How do SIWES students register and pay?')">SIWES (₦10,000)</button>
         <button class="chip" onclick="ask('What courses and fees do you offer?')">Courses &amp; Fees</button>
-        <button class="chip" onclick="ask('How do I register and get approved?')">Registration &amp; Approval</button>
-        <button class="chip" onclick="ask('Where are you located?')">Location / Adireshi</button>
-        <button class="chip" onclick="ask('Who is the CEO and manager?')">CEO &amp; Manager</button>
-        <button class="chip" onclick="ask('Yaya zan biya kudin kwas?')">Biyan Kuɗi (Hausa)</button>
+        <button class="chip" onclick="ask('What is your bank account for payment?')">OPAY Account</button>
+        <button class="chip" onclick="ask('Who is the CEO and manager?')">CEO &amp; Branch</button>
+        <button class="chip" onclick="ask('Yaya ake samun Acceptance Letter PDF?')">Acceptance Letter (Hausa)</button>
       </div>
 
       <form class="chat-in" id="chatForm">
@@ -103,16 +103,21 @@
         ? 'Bayan rajista, asusunka yana kasancewa a <strong>Pending Approval</strong> har sai Ibrahim Nasir (Manager) ya tabbatar da kai. Idan ya yi approve, <a href="student-dashboard.html" style="font-weight:700;text-decoration:underline;">Student Dashboard</a> ɗinka zai buɗe ta atomatik!'
         : 'After signing up, you stay on <a href="pending.html" style="font-weight:700;text-decoration:underline;">pending.html</a> until Admin verifies your enrollment. The page updates live — as soon as you are approved, your <strong>Student Dashboard</strong> unlocks automatically.';
     }
-    if (/pay|bank|transfer|receipt|biya|kudi|kuɗi/.test(t)) {
+    if (/siwes|acceptance|it attachment|industrial/.test(t)) {
       return isHausa
-        ? 'Ana biyan kuɗin kwas ta bank transfer sannan a aika shaidar biya a WhatsApp ko a shigar da reference a shafin rajista / pending gate. Tuntuɓe mu a <a href="https://wa.me/2348160452233" target="_blank" style="font-weight:700;text-decoration:underline;">WhatsApp</a> don tabbatar da lambar asusu.'
-        : 'Course fees are paid via bank transfer. Enter your transfer reference during enrollment or on <a href="pending.html" style="font-weight:700;text-decoration:underline;">pending.html</a>, or confirm account details on <a href="https://wa.me/2348160452233" target="_blank" style="font-weight:700;text-decoration:underline;">WhatsApp (+234 816 045 2233)</a>.';
+        ? 'Ɗaliban <strong>SIWES</strong> suna biyan <strong>₦10,000 (non-refundable)</strong> zuwa <strong>OPAY: 8032744666 — MJ GLOBAL TECHNOLOGY, JEGA</strong>. Ba sa zaɓar term course — suna cika bayanan makaranta da matric number ne a <a href="register.html?track=siwes" style="font-weight:700;text-decoration:underline;">shafin SIWES</a>. <strong>SIWES Acceptance Letter PDF</strong> da <strong>Acknowledgement PDF</strong> za su buɗe a dashboard ne kawai bayan Admin ya amince.'
+        : '<strong>SIWES students</strong> pay a <strong>₦10,000 non-refundable fee</strong> to <strong>OPAY: 8032744666 — MJ GLOBAL TECHNOLOGY, JEGA</strong>. SIWES students do <em>not</em> select a term course; register directly at <a href="register.html?track=siwes" style="font-weight:700;text-decoration:underline;">SIWES Registration</a>. Your <strong>Official SIWES Acceptance Letter PDF</strong> and <strong>Acknowledgement PDF</strong> unlock only after Admin approval. Training holds physically on-site.';
+    }
+    if (/pay|bank|opay|account|transfer|receipt|refund|biya|kudi|kuɗi/.test(t)) {
+      return isHausa
+        ? 'Asusun biyan kuɗi na hukuma:<br/>🏦 Bank: <strong>OPAY</strong><br/>🔢 Account No: <strong>8032744666</strong><br/>🏷️ Account Name: <strong>MJ GLOBAL TECHNOLOGY, JEGA</strong><br/>⚠️ Kuɗin SIWES (₦10,000) da Training <strong>non-refundable ne</strong> (ba a dawo da su).'
+        : 'Official payment account:<br/>🏦 Bank: <strong>OPAY</strong><br/>🔢 Account No: <strong>8032744666</strong><br/>🏷️ Account Name: <strong>MJ GLOBAL TECHNOLOGY, JEGA</strong><br/>⚠️ All SIWES (₦10,000) and Training fees are strictly <strong>NON-REFUNDABLE</strong>.';
     }
     if (/location|where|address|jega|adireshi|wuri/.test(t)) {
-      return `📍 <strong>${cfg.brand.address}</strong><br/>📞 ${cfg.brand.phone}<br/>See more on our <a href="contact.html" style="font-weight:700;text-decoration:underline;">Contact page</a>.`;
+      return `📍 <strong>${cfg.brand.address}</strong> (Physical / On-Site Training)<br/>📞 ${cfg.brand.phone}<br/>See more on our <a href="contact.html" style="font-weight:700;text-decoration:underline;">Contact page</a>.`;
     }
-    if (/ceo|owner|founder|mudassir|ibrahim|manager|instructor|shugaba/.test(t)) {
-      return `<strong>Dr. Mudassir Nasir</strong> is the <strong>Founder, CEO &amp; Owner</strong> of YELLOWTECH &amp; ICT CENTER.<br/><strong>Ibrahim Nasir</strong> is the <strong>Manager, Lead Instructor &amp; Operations Head</strong> (handles daily operations, training, and approvals).<br/>Visit <a href="team.html" style="font-weight:700;text-decoration:underline;">Leadership &amp; Team</a>.`;
+    if (/ceo|owner|founder|mudassir|ibrahim|manager|branch|instructor|shugaba/.test(t)) {
+      return `<strong>Dr. Mudassir Nasir</strong> is the <strong>Founder, CEO &amp; Owner</strong> of YELLOWTECH &amp; ICT CENTER.<br/><strong>Ibrahim Nasir</strong> is the <strong>Manager &amp; Lead Instructor</strong> (Yellowtech) and <strong>CEO of the Second Branch: MJ GLOBAL TECHNOLOGY, JEGA</strong>.<br/>All training &amp; SIWES hold physically at Ginga Plaza, Sabongari, Jega.`;
     }
     if (/service|website|app|print|cafe|internet|aiki/.test(t)) {
       return 'We offer <strong>Custom Software &amp; Web Development, Mobile Apps, E-Commerce, Cybersecurity Consulting, AI Solutions, High-Speed Internet, Online Registrations, Printing &amp; Document Services</strong>. Visit <a href="services.html" style="font-weight:700;text-decoration:underline;">Services</a>.';

@@ -13,15 +13,16 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <style>
-    .gate-wrap{max-width:760px;margin:0 auto;padding:3rem 4vw 4.5rem;}
-    .gate-hero{text-align:center;margin-bottom:1.8rem;}
-    .gate-icon{width:76px;height:76px;border-radius:24px;margin:0 auto 1.1rem;display:flex;align-items:center;justify-content:center;font-size:2.1rem;background:var(--yt-gold-soft);border:2px solid rgba(245,184,0,.4);}
+    .gate-wrap{max-width:780px;margin:0 auto;padding:2.8rem 4vw 4.5rem;}
+    .gate-hero{text-align:center;margin-bottom:1.6rem;}
+    .gate-icon{width:76px;height:76px;border-radius:24px;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:2.1rem;background:var(--yt-gold-soft);border:2px solid rgba(245,184,0,.4);}
     .pulse{width:10px;height:10px;border-radius:50%;background:var(--yt-warn);display:inline-block;margin-right:6px;animation:pulse 1.6s infinite;}
     @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
-    .meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;margin:1.2rem 0;}
-    .meta-item{background:var(--yt-bg);border:1px solid var(--yt-border);border-radius:12px;padding:.85rem 1rem;}
-    .meta-item span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--yt-muted);font-weight:700;}
-    .meta-item strong{font-size:.94rem;color:var(--yt-ink);}
+    .meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.85rem;margin:1.2rem 0;}
+    .meta-item{background:var(--yt-bg);border:1px solid var(--yt-border);border-radius:12px;padding:.82rem 1rem;}
+    .meta-item span{display:block;font-size:.69rem;text-transform:uppercase;letter-spacing:.08em;color:var(--yt-muted);font-weight:700;}
+    .meta-item strong{font-size:.93rem;color:var(--yt-ink);}
+    .locked-docs{background:var(--yt-bg);border:1.5px dashed var(--yt-border);border-radius:16px;padding:1.2rem;margin:1.2rem 0;}
     @media(max-width:600px){.meta-grid{grid-template-columns:1fr;}}
   </style>
 </head>
@@ -33,40 +34,56 @@
     <div id="demo-banner"></div>
 
     <div class="yt-card" id="gate-loading" style="text-align:center;padding:3rem;">
-      <p style="color:var(--yt-muted);">Checking your enrollment status...</p>
+      <p style="color:var(--yt-muted);">Checking your approval status...</p>
     </div>
 
     <div class="yt-card" id="gate-content" style="display:none;">
       <div class="gate-hero">
         <div class="gate-icon" id="st-icon">⏳</div>
         <div id="st-pill" class="yt-badge yt-badge-pending" style="margin-bottom:.75rem;"><span class="pulse"></span>Pending Admin Approval</div>
-        <h1 style="font-family:var(--yt-font-d);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-bottom:.45rem;" id="st-title">Awaiting Verification</h1>
-        <p style="color:var(--yt-muted);max-width:520px;margin:0 auto;font-size:.93rem;" id="st-sub">
-          Your enrollment has been received. This page updates automatically in real time — the moment Admin approves your account, your Student Dashboard will unlock!
+        <h1 style="font-family:var(--yt-font-d);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-bottom:.4rem;" id="st-title">Awaiting Verification</h1>
+        <p style="color:var(--yt-muted);max-width:540px;margin:0 auto;font-size:.92rem;" id="st-sub">
+          Your registration has been received. This page updates automatically — the moment Admin approves you, your dashboard and official PDF letters will unlock!
         </p>
       </div>
 
       <div id="st-reason" class="yt-alert yt-alert-bad" style="display:none;"></div>
 
+      <div class="yt-alert yt-alert-warn" style="font-size:.83rem;">
+        <strong>Payment Account:</strong> OPAY · <strong>8032744666</strong> · <strong>MJ GLOBAL TECHNOLOGY, JEGA</strong>.<br/>
+        <strong>Reminder:</strong> All SIWES fees (₦10,000) and Training fees are strictly <strong>NON-REFUNDABLE</strong>. Sessions hold <strong>physically</strong> at Ginga Plaza, Sabongari, Jega.
+      </div>
+
       <div class="meta-grid">
         <div class="meta-item"><span>Reference ID</span><strong id="m-ref">—</strong></div>
+        <div class="meta-item"><span>Track / Category</span><strong id="m-type">—</strong></div>
         <div class="meta-item"><span>Student Name</span><strong id="m-name">—</strong></div>
-        <div class="meta-item"><span>Email</span><strong id="m-email">—</strong></div>
-        <div class="meta-item"><span>Selected Program</span><strong id="m-prog">—</strong></div>
-        <div class="meta-item"><span>Payment Status</span><strong id="m-pay">—</strong></div>
+        <div class="meta-item"><span>Program / Institution</span><strong id="m-prog">—</strong></div>
+        <div class="meta-item"><span>Fee &amp; Payment Status</span><strong id="m-pay">—</strong></div>
         <div class="meta-item"><span>Submitted On</span><strong id="m-date">—</strong></div>
       </div>
 
-      <div id="pay-submit-box" style="background:var(--yt-bg);border:1px solid var(--yt-border);border-radius:16px;padding:1.25rem;margin:1.3rem 0;">
-        <h3 style="font-family:var(--yt-font-d);font-size:1rem;margin-bottom:.3rem;">Submit / Update Payment Reference</h3>
-        <p style="font-size:.82rem;color:var(--yt-muted);margin-bottom:.85rem;">Already paid via bank transfer? Enter your transfer reference below so Admin can confirm faster.</p>
-        <form id="payref-form" style="display:flex;gap:.65rem;flex-wrap:wrap;">
-          <input id="payref-input" type="text" required placeholder="e.g. TRF-982341 / Bank Reference" style="flex:1;min-width:200px;padding:.65rem .9rem;border-radius:10px;border:1.5px solid var(--yt-border);font-family:var(--yt-font-b);"/>
+      <!-- Locked PDF Notice (Strictly NOT downloadable until approved!) -->
+      <div class="locked-docs">
+        <div style="display:flex;align-items:center;gap:.65rem;margin-bottom:.35rem;">
+          <span style="font-size:1.25rem;">🔒</span>
+          <strong style="font-family:var(--yt-font-d);font-size:.98rem;">Official Documents (Locked Until Approval)</strong>
+        </div>
+        <p id="locked-desc" style="font-size:.83rem;color:var(--yt-muted);">
+          Your <strong>Registration Acknowledgement PDF</strong> and <strong>Official Approval / SIWES Acceptance Letter PDF</strong> are hidden and locked until Admin approves your enrollment.
+        </p>
+      </div>
+
+      <div id="pay-submit-box" style="background:var(--yt-bg);border:1px solid var(--yt-border);border-radius:16px;padding:1.2rem;margin:1.1rem 0;">
+        <h3 style="font-family:var(--yt-font-d);font-size:1rem;margin-bottom:.25rem;">Submit / Update OPAY Transfer Reference</h3>
+        <p style="font-size:.82rem;color:var(--yt-muted);margin-bottom:.8rem;">Transfer to OPAY <strong>8032744666</strong> (MJ GLOBAL TECHNOLOGY, JEGA) and enter your transfer reference below.</p>
+        <form id="payref-form" style="display:flex;gap:.6rem;flex-wrap:wrap;">
+          <input id="payref-input" type="text" required placeholder="e.g. OPAY ref / sender name" style="flex:1;min-width:200px;padding:.65rem .9rem;border-radius:10px;border:1.5px solid var(--yt-border);font-family:var(--yt-font-b);"/>
           <button type="submit" class="yt-btn yt-btn-dark yt-btn-sm">Submit Reference</button>
         </form>
       </div>
 
-      <div style="display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:1.4rem;">
+      <div style="display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-top:1.3rem;">
         <a id="wa-btn" href="https://wa.me/2348160452233" target="_blank" rel="noopener" class="yt-btn yt-btn-gold">💬 Message Admin on WhatsApp</a>
         <a href="index.html" class="yt-btn yt-btn-outline">Back to Home</a>
         <button type="button" id="logout-btn" class="yt-btn yt-btn-outline">Sign Out</button>
@@ -86,40 +103,35 @@
   let unsub = null;
 
   YT.onAuthReady(async (user) => {
-    if (!user) {
-      location.href = 'login.html';
-      return;
-    }
-    const admin = await YT.isUserAdmin(user.uid);
-    if (admin) {
-      location.href = 'admin.html';
-      return;
-    }
+    if (!user) { location.href = 'login.html'; return; }
+    if (await YT.isUserAdmin(user.uid)) { location.href = 'admin.html'; return; }
     if (unsub) unsub();
     unsub = YT.subscribeStudent(user.uid, (stu) => {
-      if (!stu) {
-        location.href = 'register.html?complete=1';
-        return;
-      }
+      if (!stu) { location.href = 'register.html?complete=1'; return; }
       currentStudent = stu;
       document.getElementById('gate-loading').style.display = 'none';
       document.getElementById('gate-content').style.display = 'block';
 
       if (stu.status === 'active' || stu.status === 'completed') {
-        ytToast('Your account is approved! Opening Student Dashboard...');
-        setTimeout(() => { location.href = 'student-dashboard.html'; }, 700);
+        ytToast('Approved! Unlocking your dashboard & official PDF letters...');
+        setTimeout(() => { location.href = 'student-dashboard.html'; }, 600);
         return;
       }
 
+      const isSiwes = stu.studentType === 'siwes';
       document.getElementById('m-ref').textContent = stu.refCode || '—';
+      document.getElementById('m-type').textContent = isSiwes ? 'SIWES Student (₦10,000)' : 'Training Student (Physical)';
       document.getElementById('m-name').textContent = stu.name || '—';
-      document.getElementById('m-email').textContent = stu.email || '—';
-      document.getElementById('m-prog').textContent = stu.program || '—';
-      document.getElementById('m-pay').textContent = stu.paymentConfirmed ? 'Verified ✅' : (stu.paymentRef ? 'Ref: ' + stu.paymentRef : 'Awaiting Confirmation');
+      document.getElementById('m-prog').textContent = isSiwes ? (stu.siwes?.institution || 'SIWES Industrial Training') : (stu.program || '—');
+      document.getElementById('m-pay').textContent = stu.paymentConfirmed ? 'Verified ✅ (Non-Refundable)' : `${stu.amount || (isSiwes ? '₦10,000' : '—')} · ${stu.paymentRef ? 'Ref: ' + stu.paymentRef : 'Awaiting Confirmation'}`;
       document.getElementById('m-date').textContent = YT.fmtDate(stu.registeredAt);
       if (stu.paymentRef) document.getElementById('payref-input').value = stu.paymentRef;
 
-      const waText = encodeURIComponent(`Assalamu Alaikum Admin, I registered at YELLOWTECH & ICT CENTER.\nName: ${stu.name}\nRef: ${stu.refCode || '-'}\nProgram: ${stu.program}\nPayment Ref: ${stu.paymentRef || 'Pending'}`);
+      document.getElementById('locked-desc').innerHTML = isSiwes
+        ? 'Your <strong>Registration Acknowledgement PDF</strong> and <strong>Official SIWES Acceptance Letter PDF</strong> are strictly hidden until Admin approves your SIWES application.'
+        : 'Your <strong>Registration Acknowledgement PDF</strong> and <strong>Official Training Approval Letter PDF</strong> are strictly hidden until Admin approves your enrollment.';
+
+      const waText = encodeURIComponent(`Assalamu Alaikum Admin, I registered (${isSiwes ? 'SIWES ₦10,000' : 'Training'}) at YELLOWTECH & ICT CENTER / MJ GLOBAL TECHNOLOGY, JEGA.\nName: ${stu.name}\nRef: ${stu.refCode || '-'}\nPayment Ref: ${stu.paymentRef || 'Pending'}`);
       document.getElementById('wa-btn').href = `https://wa.me/${window.YELLOWTECH_CONFIG.brand.whatsappNumber}?text=${waText}`;
 
       const icon = document.getElementById('st-icon');
@@ -131,11 +143,11 @@
       if (stu.status === 'rejected') {
         icon.textContent = '❌';
         pill.className = 'yt-badge yt-badge-rejected';
-        pill.textContent = 'Enrollment Not Approved';
-        title.textContent = 'Action Required on Your Application';
-        sub.textContent = 'Your enrollment could not be approved right now. Please review the note below and contact Admin on WhatsApp to resolve it.';
+        pill.textContent = 'Application Not Approved';
+        title.textContent = 'Action Required';
+        sub.textContent = 'Your enrollment could not be approved yet. Review the note below and contact Admin on WhatsApp.';
         reason.style.display = 'block';
-        reason.textContent = 'Admin Note: ' + (stu.rejectionReason || 'Please contact Ibrahim Nasir for clarification.');
+        reason.textContent = 'Admin Note: ' + (stu.rejectionReason || 'Please contact Ibrahim Nasir.');
       } else if (stu.status === 'suspended') {
         icon.textContent = '⛔';
         pill.className = 'yt-badge yt-badge-suspended';
@@ -149,7 +161,7 @@
         pill.className = 'yt-badge yt-badge-pending';
         pill.innerHTML = '<span class="pulse"></span>Pending Admin Approval';
         title.textContent = 'Awaiting Verification';
-        sub.textContent = 'Your enrollment has been received. This page updates automatically in real time — the moment Admin approves your account, your Student Dashboard will unlock!';
+        sub.textContent = 'This page updates live. Once Admin confirms your enrollment, your Student Dashboard and official PDF letters will unlock automatically.';
         reason.style.display = 'none';
       }
     });
@@ -164,10 +176,12 @@
       await YT.submitPaymentProof({
         studentUid: currentStudent.uid,
         studentName: currentStudent.name,
+        studentType: currentStudent.studentType,
         program: currentStudent.program,
+        amount: currentStudent.amount,
         reference: refVal
       });
-      ytToast('Payment reference submitted for Admin review.');
+      ytToast('OPAY payment reference submitted for Admin review.');
     } catch (err) {
       ytToast('Error: ' + err.message);
     }
