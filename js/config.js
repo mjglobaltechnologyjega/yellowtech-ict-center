@@ -25,6 +25,9 @@ window.YELLOWTECH_CONFIG = {
     managerEmail: 'youngyellowjega@gmail.com',
     linkedin: 'https://linkedin.com/in/mjglobaltech',
     ceo: 'Dr. Mudassir Nasir',
+    ceoPhone: '08032915882',
+    ceoPhoneIntl: '+234 803 291 5882',
+    ceoWhatsapp: '2348032915882',
     ceoRole: 'Founder, CEO & Owner — YELLOWTECH & ICT CENTER',
     manager: 'Ibrahim Nasir',
     managerRole: 'Manager & Lead Instructor (Yellowtech) · CEO, MJ GLOBAL TECHNOLOGY, JEGA (2nd Branch)',
@@ -76,7 +79,7 @@ window.YELLOWTECH_CONFIG = {
       name: 'Basic Computer Literacy',
       duration: '4 Weeks',
       level: 'Beginner',
-      fee: '₦25,000',
+      fee: '₦55,000',
       icon: '💻',
       summary: 'Computer fundamentals, Microsoft Office (Word, Excel, PowerPoint), internet skills, typing, and email communication.',
       modules: ['Computer Hardware & OS Basics', 'Microsoft Word & Document Formatting', 'Microsoft Excel Essentials', 'PowerPoint, Internet & Email']
@@ -86,7 +89,7 @@ window.YELLOWTECH_CONFIG = {
       name: 'Web Development',
       duration: '12 Weeks',
       level: 'Beginner – Intermediate',
-      fee: '₦60,000',
+      fee: '₦85,000',
       icon: '🌐',
       summary: 'Build responsive modern websites with HTML5, CSS3, JavaScript, GitHub, and live deployment.',
       modules: ['HTML5 Semantic Structure', 'CSS3, Flexbox, Grid & Responsive Design', 'JavaScript DOM & Interactivity', 'Git, GitHub Pages & Final Project']
@@ -96,7 +99,7 @@ window.YELLOWTECH_CONFIG = {
       name: 'Cybersecurity Essentials',
       duration: '8 Weeks',
       level: 'Intermediate',
-      fee: '₦55,000',
+      fee: '₦155,000',
       icon: '🛡️',
       summary: 'Understand cyber threats, ethical hacking fundamentals, OWASP security basics, Linux, and system hardening.',
       modules: ['Information Security Fundamentals', 'Linux & Networking Basics', 'Web Security & OWASP Top 10', 'Ethical Assessment & Best Practices']
@@ -106,7 +109,7 @@ window.YELLOWTECH_CONFIG = {
       name: 'Advanced Software Development',
       duration: '16 Weeks',
       level: 'Intermediate – Advanced',
-      fee: '₦80,000',
+      fee: '₦220,000',
       icon: '⚙️',
       summary: 'Python, Django, REST APIs, databases, Git workflows, and deploying production software.',
       modules: ['Python Core & OOP', 'Databases & SQL Modeling', 'Django Web Apps & APIs', 'Testing, Docker & Deployment']
@@ -116,7 +119,7 @@ window.YELLOWTECH_CONFIG = {
       name: 'IT Consultancy & Support',
       duration: '6 Weeks',
       level: 'All Levels',
-      fee: '₦35,000',
+      fee: '₦65,000',
       icon: '🔧',
       summary: 'Hardware troubleshooting, Windows/Linux administration, networking setup, and client support skills.',
       modules: ['PC Assembly & Diagnostics', 'Operating Systems & Recovery', 'LAN/Wi-Fi Setup & Maintenance', 'Client Support & Documentation']
@@ -124,9 +127,9 @@ window.YELLOWTECH_CONFIG = {
     {
       id: 'mobile-app',
       name: 'Mobile App Development',
-      duration: '14 Weeks',
+      duration: '18 Weeks',
       level: 'Intermediate',
-      fee: '₦75,000',
+      fee: '₦125,000',
       icon: '📱',
       summary: 'Build cross-platform Android and iOS apps with modern UI, API integration, and store readiness.',
       modules: ['Mobile UI/UX Principles', 'Cross-Platform Components & State', 'REST APIs & Firebase Integration', 'Build, Testing & App Release']
@@ -136,7 +139,7 @@ window.YELLOWTECH_CONFIG = {
       name: 'AI & Prompt Engineering',
       duration: '8 Weeks',
       level: 'All Levels',
-      fee: '₦50,000',
+      fee: '₦65,000',
       icon: '🤖',
       summary: 'Master modern AI tools, structured prompt engineering, automation workflows, and AI-assisted coding.',
       modules: ['AI Foundations & Modern LLMs', 'Structured Prompt Engineering', 'AI for Productivity & Business', 'Building AI-Assisted Projects']

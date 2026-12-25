@@ -1,13 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88" width="360" height="88" role="img" aria-label="YELLOWTECH &amp; ICT CENTER">
   <defs>
-    <linearGradient id="ytGold" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFD43B"/>
-      <stop offset="100%" stop-color="#E09F00"/>
+    <linearGradient id="ytG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="100%" stop-color="#D99400"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0B0D11" stroke="url(#ytGold)" stroke-width="3"/>
-  <circle cx="32" cy="32" r="20" fill="url(#ytGold)"/>
-  <text x="32" y="39" text-anchor="middle" font-family="Syne, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#0B0D11">YT</text>
-  <text x="76" y="31" font-family="Syne, Segoe UI, Arial, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF" letter-spacing="-0.5">YELLOW<tspan fill="#F5B800">TECH</tspan></text>
-  <text x="76" y="49" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#F5B800" letter-spacing="2.4">&amp; ICT CENTER · JEGA</text>
+  <rect x="4" y="8" width="72" height="72" rx="18" fill="#0B0D11" stroke="url(#ytG)" stroke-width="3"/>
+  <g transform="translate(4,8) scale(0.1406)">
+    <g stroke="#F5B800" stroke-width="11" stroke-linecap="round" fill="none">
+      <path d="M148 212 L108 182 L88 182"/>
+      <path d="M364 212 L404 182 L424 182"/>
+      <path d="M192 146 L168 112"/>
+      <path d="M320 146 L344 112"/>
+      <line x1="256" y1="126" x2="256" y2="86"/>
+    </g>
+    <g fill="#FFE066">
+      <circle cx="82" cy="182" r="14"/>
+      <circle cx="430" cy="182" r="14"/>
+      <circle cx="163" cy="105" r="13"/>
+      <circle cx="349" cy="105" r="13"/>
+      <circle cx="256" cy="78" r="14"/>
+    </g>
+    <circle cx="256" cy="180" r="36" fill="url(#ytG)"/>
+    <path d="M150 212 C180 242, 214 252, 256 252 C298 252, 332 242, 362 212 C372 202, 388 212, 378 226 C346 270, 304 286, 286 290 L286 346 L226 346 L226 290 C208 286, 166 270, 134 226 C124 212, 140 202, 150 212 Z" fill="#FFFFFF"/>
+    <path d="M256 334 C220 308, 164 300, 114 318 C105 321, 100 328, 100 338 L100 388 C100 398, 110 404, 120 400 C166 382, 214 388, 252 414 L256 416 Z" fill="url(#ytG)"/>
+    <path d="M256 334 C292 308, 348 300, 398 318 C407 321, 412 328, 412 338 L412 388 C412 398, 402 404, 392 400 C346 382, 298 388, 260 414 L256 416 Z" fill="#FFFFFF"/>
+  </g>
+  <text x="90" y="38" font-family="Syne, Segoe UI, Arial, sans-serif" font-size="25" font-weight="800" fill="#FFFFFF" letter-spacing="-0.6">YELLOW<tspan fill="#F5B800">TECH</tspan></text>
+  <text x="91" y="56" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#F5B800" letter-spacing="2.2">&amp; ICT CENTER · JEGA</text>
+  <text x="91" y="72" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="500" fill="rgba(255,255,255,0.65)" letter-spacing="0.4">2nd Branch: MJ GLOBAL TECHNOLOGY, JEGA</text>
 </svg>

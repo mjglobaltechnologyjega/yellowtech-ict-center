@@ -1,4 +1,4 @@
-const CACHE = 'yellowtech-ict-v3';
+const CACHE = 'yellowtech-ict-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,9 @@ const ASSETS = [
   './js/pdf-docs.js',
   './js/nav.js',
   './manifest.json',
+  './assets/images/brand/logo-mark.png',
+  './assets/images/brand/logo-mark.svg',
+  './assets/images/brand/logo.svg',
   './assets/images/brand/icon-192.png',
   './assets/images/brand/icon-512.png'
 ];

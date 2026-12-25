@@ -9,6 +9,8 @@
     address: 'Ginga Plaza, Sabongari, Jega, Kebbi State',
     phone: '+234 816 045 2233',
     whatsappNumber: '2348160452233',
+    ceoPhone: '08032915882',
+    ceoPhoneIntl: '+234 803 291 5882',
     email: 'mjglobaltechnology1@gmail.com',
     managerEmail: 'youngyellowjega@gmail.com',
     linkedin: 'https://linkedin.com/in/mjglobaltech',
@@ -16,6 +18,7 @@
     manager: 'Ibrahim Nasir',
     year: new Date().getFullYear()
   };
+  const LOGO_IMG = '<img src="assets/images/brand/logo-mark.png" alt="YELLOWTECH &amp; ICT CENTER Logo"/>';
 
   const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
@@ -66,7 +69,7 @@
             <span></span><span></span><span></span>
           </button>
           <a href="index.html" class="yt-brand">
-            <span class="yt-brand-mark">YT</span>
+            <span class="yt-brand-mark">${LOGO_IMG}</span>
             <span class="yt-brand-text">
               <span class="yt-brand-name">YELLOW<em>TECH</em></span>
               <span class="yt-brand-sub">&amp; ICT Center</span>
@@ -91,7 +94,7 @@
       <aside class="yt-drawer" id="ytDrawer" aria-label="Site navigation">
         <div class="yt-drawer-head">
           <a href="index.html" class="yt-brand">
-            <span class="yt-brand-mark">YT</span>
+            <span class="yt-brand-mark">${LOGO_IMG}</span>
             <span class="yt-brand-text">
               <span class="yt-brand-name">YELLOW<em>TECH</em></span>
               <span class="yt-brand-sub">Jega, Kebbi State</span>
@@ -135,7 +138,7 @@
         <div class="yt-footer-grid">
           <div>
             <a href="index.html" class="yt-brand" style="margin-bottom:.9rem;">
-              <span class="yt-brand-mark">YT</span>
+              <span class="yt-brand-mark">${LOGO_IMG}</span>
               <span class="yt-brand-text">
                 <span class="yt-brand-name">YELLOW<em>TECH</em></span>
                 <span class="yt-brand-sub">&amp; ICT Center</span>
@@ -145,7 +148,7 @@
               Physical ICT training, SIWES industrial attachment, software engineering, cybersecurity, AI education, and digital services in Jega, Kebbi State.
             </p>
             <p style="font-size:.78rem;color:rgba(255,255,255,.58);margin-top:.75rem;line-height:1.65;">
-              CEO &amp; Owner (Yellowtech): <strong style="color:#fff;">${b.ceo}</strong><br/>
+              CEO &amp; Owner (Yellowtech): <strong style="color:#fff;">${b.ceo}</strong> (<a href="tel:+2348032915882" style="color:var(--yt-gold);">${b.ceoPhone || '08032915882'}</a>)<br/>
               Manager &amp; Instructor · <span style="color:var(--yt-gold);">CEO, MJ GLOBAL TECHNOLOGY, JEGA (2nd Branch)</span>: <strong style="color:#fff;">${b.manager}</strong>
             </p>
           </div>
