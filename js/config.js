@@ -63,14 +63,14 @@ window.YELLOWTECH_CONFIG = {
     publicKey: 'YOUR_PUBLIC_KEY'
   },
 
-  /* Replace these placeholders with your real Firebase project config */
+  /* Live Firebase Web App config — security is enforced by firestore.rules */
   firebase: {
-    apiKey: 'YOUR_API_KEY',
-    authDomain: 'YOUR_PROJECT.firebaseapp.com',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_PROJECT.firebasestorage.app',
-    messagingSenderId: 'YOUR_SENDER_ID',
-    appId: 'YOUR_APP_ID'
+    apiKey: 'AIzaSyBG23AQf8O65iZ6Rsq2RlIp0giN8ZVdBrI',
+    authDomain: 'yellowtech-ict-center.firebaseapp.com',
+    projectId: 'yellowtech-ict-center',
+    storageBucket: 'yellowtech-ict-center.firebasestorage.app',
+    messagingSenderId: '400814135616',
+    appId: '1:400814135616:web:a6ec4fd6acf73a6f3b82a5'
   },
 
   courses: [
