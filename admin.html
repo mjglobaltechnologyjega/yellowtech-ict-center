@@ -100,6 +100,7 @@
     <button type="button" class="adm-nav" data-page="lessons" onclick="admGo('lessons',this)"><span>📚 Guides &amp; Resources</span></button>
     <button type="button" class="adm-nav" data-page="announcements" onclick="admGo('announcements',this)"><span>📢 Announcements</span></button>
     <button type="button" class="adm-nav" data-page="messages" onclick="admGo('messages',this)"><span>✉️ Messages</span></button>
+    <button type="button" class="adm-nav" data-page="requests" onclick="admGo('requests',this)"><span>🪪 Digital Services</span><span class="adm-count" id="cnt-reqs">0</span></button>
     <button type="button" class="adm-nav" data-page="logs" onclick="admGo('logs',this)"><span>🧾 Audit Log</span></button>
 
     <div style="margin-top:auto;padding-top:1rem;border-top:1px solid var(--yt-border-dark);display:grid;gap:.4rem;">
@@ -266,6 +267,20 @@
         </div>
       </section>
 
+      <!-- DIGITAL SERVICE REQUESTS (NIN / BVN / CAC / KYC / VTU) -->
+      <section class="adm-page" id="pg-requests">
+        <div class="yt-card">
+          <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:.25rem;">NIN / BVN / CAC &amp; Digital Service Requests</h2>
+          <p style="font-size:.84rem;color:var(--yt-muted);margin-bottom:1rem;">Orders submitted from <code>digital-services.html</code> (private — visible to Admin only).</p>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Service</th><th>Delivery / OPAY Ref</th><th>Details</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="tb-requests"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- AUDIT LOGS -->
       <section class="adm-page" id="pg-logs">
         <div class="yt-card">
@@ -294,7 +309,7 @@
   const cfg = window.YELLOWTECH_CONFIG;
   const esc = YT.escapeHtml;
   let adminIdentity = 'Ibrahim Nasir';
-  let allStudents = [], allPayments = [], allLessons = [], allAnns = [], allMsgs = [], allLogs = [];
+  let allStudents = [], allPayments = [], allLessons = [], allAnns = [], allMsgs = [], allReqs = [], allLogs = [];
 
   function toast(m) {
     let el = document.getElementById('yt-toast');
@@ -349,7 +364,7 @@
     document.querySelectorAll('.adm-nav').forEach((b) => b.classList.remove('on'));
     document.getElementById('pg-' + page).classList.add('on');
     if (btn) btn.classList.add('on');
-    const names = { overview:'Overview', pending:'Pending Approvals', siwes:'SIWES Students', students:'All Students', payments:'OPAY Payments', lessons:'Guides & Resources', announcements:'Announcements', messages:'Messages', logs:'Audit Log' };
+    const names = { overview:'Overview', pending:'Pending Approvals', siwes:'SIWES Students', students:'All Students', payments:'OPAY Payments', lessons:'Guides & Resources', announcements:'Announcements', messages:'Messages', requests:'Digital Service Requests', logs:'Audit Log' };
     document.getElementById('adm-heading').textContent = names[page] || page;
     document.getElementById('admSb').classList.remove('open');
   }
@@ -376,6 +391,7 @@
       YT.db.collection('lessons').orderBy('createdAt', 'desc').onSnapshot((s) => { allLessons = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderLessons(); }, onErr('lessons'));
       YT.db.collection('announcements').orderBy('createdAt', 'desc').onSnapshot((s) => { allAnns = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderAnns(); }, onErr('announcements'));
       YT.db.collection('messages').orderBy('createdAt', 'desc').onSnapshot((s) => { allMsgs = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderMsgs(); }, onErr('messages'));
+      YT.db.collection('service_requests').orderBy('createdAt', 'desc').onSnapshot((s) => { allReqs = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderReqs(); }, onErr('service_requests'));
       YT.db.collection('audit_logs').orderBy('createdAt', 'desc').limit(100).onSnapshot((s) => { allLogs = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderLogs(); }, onErr('audit_logs'));
     } else {
       const refresh = () => {
@@ -384,8 +400,9 @@
         allLessons = YT.readDemo(YT.DEMO_KEYS.lessons, []);
         allAnns = YT.readDemo(YT.DEMO_KEYS.announcements, []);
         allMsgs = YT.readDemo(YT.DEMO_KEYS.messages, []);
+        allReqs = YT.readDemo('yt_demo_service_requests', []);
         allLogs = YT.readDemo(YT.DEMO_KEYS.logs, []);
-        renderAllViews(); renderPayments(); renderLessons(); renderAnns(); renderMsgs(); renderLogs();
+        renderAllViews(); renderPayments(); renderLessons(); renderAnns(); renderMsgs(); renderReqs(); renderLogs();
       };
       refresh();
       window.addEventListener('storage', refresh);
@@ -671,6 +688,45 @@
     e.target.reset(); toast('Announcement posted!');
   });
   async function delAnn(id) { if (YT.isLive && YT.db) await YT.db.collection('announcements').doc(id).delete(); else YT.writeDemo(YT.DEMO_KEYS.announcements, allAnns.filter((a) => a.id !== id)); }
+
+  function renderReqs() {
+    const pend = allReqs.filter((r) => r.status === 'pending').length;
+    const cntEl = document.getElementById('cnt-reqs');
+    if (cntEl) cntEl.textContent = pend;
+    const tb = document.getElementById('tb-requests');
+    if (!tb) return;
+    tb.innerHTML = allReqs.map((r) => {
+      const ph = String(r.phone || '').replace(/[^\d]/g, '');
+      const wa = 'https://wa.me/' + (ph.startsWith('0') ? '234' + ph.slice(1) : ph) + '?text=' + encodeURIComponent(`Assalamu Alaikum ${r.name}, regarding your service request ${r.orderRef} (${r.serviceName}).`);
+      return `<tr>
+        <td><code>${esc(r.orderRef || '—')}</code></td>
+        <td><strong>${esc(r.name)}</strong><div style="font-size:.75rem;color:var(--yt-muted);">${esc(r.phone)}</div></td>
+        <td><strong>${esc(r.serviceName)}</strong><div style="font-size:.73rem;color:var(--yt-muted);">${esc(r.category || '')}</div></td>
+        <td>${esc(r.delivery || '')}<div style="font-size:.73rem;color:var(--yt-muted);">OPAY: ${esc(r.paymentRef || 'None')}</div></td>
+        <td style="max-width:220px;font-size:.8rem;">${esc(r.notes || '')}</td>
+        <td><span class="yt-badge yt-badge-${r.status === 'completed' ? 'completed' : (r.status === 'processing' ? 'gold' : (r.status === 'cancelled' ? 'rejected' : 'pending'))}">${esc(r.status || 'pending')}</span></td>
+        <td class="actions">
+          <button class="yt-btn yt-btn-ok yt-btn-sm" onclick="setReqStatus('${esc(r.id)}','completed')">Done</button>
+          <button class="yt-btn yt-btn-outline yt-btn-sm" onclick="setReqStatus('${esc(r.id)}','processing')">Process</button>
+          <a href="${wa}" target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm">WA</a>
+          <button class="yt-btn yt-btn-bad yt-btn-sm" onclick="delReq('${esc(r.id)}')">Del</button>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;padding:1.8rem;color:var(--yt-muted);">No digital service requests yet.</td></tr>';
+  }
+
+  async function setReqStatus(id, status) {
+    if (YT.isLive && YT.db) await YT.db.collection('service_requests').doc(id).update({ status });
+    else YT.writeDemo('yt_demo_service_requests', allReqs.map((r) => (r.id === id ? { ...r, status } : r)));
+    await logAction('SERVICE_' + status.toUpperCase(), id, '');
+    toast('Request status: ' + status);
+  }
+  async function delReq(id) {
+    if (!confirm('Delete this service request?')) return;
+    if (YT.isLive && YT.db) await YT.db.collection('service_requests').doc(id).delete();
+    else YT.writeDemo('yt_demo_service_requests', allReqs.filter((r) => r.id !== id));
+    toast('Request deleted');
+  }
 
   function renderMsgs() {
     document.getElementById('tb-messages').innerHTML = allMsgs.map((m) => `

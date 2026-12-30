@@ -104,6 +104,12 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Assisted NIN / BVN / CAC / KYC / Utility service requests (public submit, admin-only read)
+    match /service_requests/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
     // Audit logs — admin only
     match /audit_logs/{docId} {
       allow read, create: if isAdmin();

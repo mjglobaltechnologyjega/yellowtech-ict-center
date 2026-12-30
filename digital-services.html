@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>NIN, BVN, CAC &amp; Digital Services — YELLOWTECH &amp; ICT CENTER</title>
+  <meta name="description" content="Fast assisted NIN slip printing, IPE clearance, validation, modification, BVN services, CAC business registration, TIN lookup, exam PINs, and utility services in Jega, Kebbi State."/>
+  <meta property="og:title" content="NIN, BVN, CAC & Digital Services — YELLOWTECH & ICT CENTER"/>
+  <meta property="og:description" content="Request NIN, BVN, CAC, KYC, and Exam PIN / Utility services at YELLOWTECH & ICT CENTER (MJ GLOBAL TECHNOLOGY, JEGA)."/>
+  <meta property="og:image" content="https://mjglobaltechnologyjega.github.io/yellowtech-ict-center/assets/images/brand/icon-512.png"/>
+  <meta property="og:type" content="website"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <style>
+    .ds-filters{display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:1.6rem;}
+    .ds-card{display:flex;flex-direction:column;height:100%;}
+    .ds-foot{margin-top:auto;padding-top:.95rem;border-top:1px solid var(--yt-border);display:flex;align-items:center;justify-content:space-between;gap:.6rem;}
+    .ds-cat{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--yt-gold-deep);}
+    .modal-bg{display:none;position:fixed;inset:0;z-index:900;background:rgba(11,13,17,.78);align-items:center;justify-content:center;padding:1rem;}
+    .modal-bg.show{display:flex;}
+    .modal-box{background:#fff;border-radius:22px;max-width:580px;width:100%;max-height:92vh;overflow-y:auto;padding:1.8rem;box-shadow:0 24px 70px rgba(0,0,0,.45);}
+    .opay-strip{background:var(--yt-dark);color:#fff;border:1.5px solid rgba(245,184,0,.45);border-radius:14px;padding:.95rem 1.1rem;margin:.9rem 0;font-size:.84rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;}
+    .how-step{background:var(--yt-dark-2);border:1px solid var(--yt-border-dark);border-radius:18px;padding:1.25rem;}
+    .disclaimer{background:#FFFBEB;border:1px solid #FDE68A;color:#78350F;border-radius:14px;padding:.9rem 1.1rem;font-size:.82rem;line-height:1.6;margin-top:2rem;}
+  </style>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+
+<main class="yt-page">
+  <section class="yt-section-dark" style="padding:3.8rem 0;border-bottom:2px solid var(--yt-gold);">
+    <div class="yt-wrap">
+      <div class="yt-eyebrow">Digital Verification &amp; Agency Services</div>
+      <h1 class="yt-title">NIN, BVN, CAC &amp; <em>Utility Services</em></h1>
+      <p class="yt-sub">Fast, assisted digital verification, business registration, exam PINs, and utility services in Jega — modeled on modern Nigerian verification platforms and processed securely by <strong>YELLOWTECH &amp; ICT CENTER (MJ GLOBAL TECHNOLOGY, JEGA)</strong>.</p>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.4rem;">
+        <a href="#catalog" class="yt-btn yt-btn-gold">Browse All Services →</a>
+        <a href="https://wa.me/2348160452233?text=Assalamu%20Alaikum%2C%20I%20want%20to%20request%20a%20NIN%2FBVN%2FCAC%20digital%20service." target="_blank" rel="noopener" class="yt-btn yt-btn-outline-light">💬 Request on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="yt-section-dark" style="padding:2.2rem 0 3.2rem;">
+    <div class="yt-wrap yt-grid-4">
+      <div class="how-step">
+        <strong style="font-family:var(--yt-font-d);color:var(--yt-gold);">1. Pick a Service</strong>
+        <p style="font-size:.82rem;color:rgba(255,255,255,.68);margin-top:.25rem;">Select NIN, BVN, CAC, KYC check, Exam PIN, or Utility service below.</p>
+      </div>
+      <div class="how-step">
+        <strong style="font-family:var(--yt-font-d);color:var(--yt-gold);">2. Submit Request</strong>
+        <p style="font-size:.82rem;color:rgba(255,255,255,.68);margin-top:.25rem;">Fill your contact details &amp; get a unique order ID (<code>YT-SRV-...</code>).</p>
+      </div>
+      <div class="how-step">
+        <strong style="font-family:var(--yt-font-d);color:var(--yt-gold);">3. Pay via OPAY</strong>
+        <p style="font-size:.82rem;color:rgba(255,255,255,.68);margin-top:.25rem;">Transfer service fee to <strong>OPAY 8032744666</strong> (confirm exact price on WhatsApp).</p>
+      </div>
+      <div class="how-step">
+        <strong style="font-family:var(--yt-font-d);color:var(--yt-gold);">4. Receive Output</strong>
+        <p style="font-size:.82rem;color:rgba(255,255,255,.68);margin-top:.25rem;">Get PDF via WhatsApp or pick up physically at Ginga Plaza, Sabongari, Jega.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATALOG -->
+  <section class="yt-section" id="catalog">
+    <div class="yt-wrap">
+      <div id="demo-banner"></div>
+      <div class="ds-filters">
+        <button type="button" class="yt-btn yt-btn-gold yt-btn-sm" onclick="filterDs('all',this)">All Services</button>
+        <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterDs('nin',this)">NIN Services</button>
+        <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterDs('bvn',this)">BVN Services</button>
+        <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterDs('cac',this)">CAC &amp; Business</button>
+        <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterDs('kyc',this)">KYC &amp; ID Checks</button>
+        <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="filterDs('vtu',this)">Exam PINs &amp; Utilities</button>
+      </div>
+
+      <div class="yt-grid-3" id="ds-grid"></div>
+
+      <div class="disclaimer">
+        <strong>Independent Service Notice:</strong> YELLOWTECH &amp; ICT CENTER (Second Branch: <strong>MJ GLOBAL TECHNOLOGY, JEGA</strong>) is an independent ICT &amp; digital assistance center. We are <strong>not</strong> officially affiliated with NIMC, NIBSS, CBN, or CAC. For your security, please do not enter sensitive passwords or bank PINs in any online form — sensitive documents may be verified physically at our office or directly with management on WhatsApp.
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ORDER REQUEST MODAL -->
+<div class="modal-bg" id="req-modal" onclick="if(event.target===this)closeReq()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;margin-bottom:.75rem;">
+      <div>
+        <div class="ds-cat" id="m-cat">Service Request</div>
+        <h2 style="font-family:var(--yt-font-d);font-size:1.3rem;" id="m-title">Request Service</h2>
+      </div>
+      <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="closeReq()">✕</button>
+    </div>
+
+    <div class="opay-strip">
+      <div>
+        <div style="font-size:.68rem;color:var(--yt-gold);font-weight:700;text-transform:uppercase;">Payment Account (Confirm Fee First)</div>
+        <strong>OPAY · 8032744666 · MJ GLOBAL TECHNOLOGY, JEGA</strong>
+      </div>
+      <button type="button" class="yt-btn yt-btn-gold yt-btn-sm" onclick="navigator.clipboard?.writeText('8032744666').then(()=>ytToast('Copied 8032744666!'))">Copy</button>
+    </div>
+
+    <div id="req-ok" style="display:none;"></div>
+    <form id="req-form">
+      <div class="yt-form-row">
+        <div class="yt-field"><label for="q-name">Full Name *</label><input id="q-name" type="text" required placeholder="Your full name"/></div>
+        <div class="yt-field"><label for="q-phone">Phone / WhatsApp *</label><input id="q-phone" type="tel" required placeholder="+234 800 000 0000"/></div>
+      </div>
+      <div class="yt-form-row">
+        <div class="yt-field"><label for="q-email">Email (optional)</label><input id="q-email" type="email" placeholder="you@example.com"/></div>
+        <div class="yt-field"><label for="q-delivery">Preferred Delivery *</label>
+          <select id="q-delivery" required>
+            <option>Pick up physically at Ginga Plaza, Jega</option>
+            <option>Receive PDF via WhatsApp</option>
+            <option>Both (WhatsApp + Printed Copy)</option>
+          </select>
+        </div>
+      </div>
+      <div class="yt-field"><label for="q-ref">OPAY Transfer Ref (optional — if already paid)</label><input id="q-ref" type="text" placeholder="e.g. OPAY ref / sender name"/></div>
+      <div class="yt-field"><label for="q-note">Request Details / Tracking ID / Business Name *</label><textarea id="q-note" rows="3" required placeholder="Describe what you need (e.g. Regular/Premium NIN slip, proposed business name, WAEC PIN, etc.). Do NOT enter passwords or bank PINs."></textarea></div>
+      <button type="submit" id="q-btn" class="yt-btn yt-btn-gold yt-btn-full">Submit Service Request →</button>
+    </form>
+  </div>
+</div>
+
+<div id="yt-footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  const SERVICES = [
+    // NIN Services
+    { id:'nin-slip', cat:'nin', catLbl:'NIN Service', icon:'🪪', name:'NIN Slip Printing (All Formats)', desc:'Regular, Standard, Premium, Basic, and Virtual NIN (vNIN) PDF retrieval & clean color printing.', turn:'Same Day' },
+    { id:'nin-retrieval', cat:'nin', catLbl:'NIN Service', icon:'🔎', name:'NIN Retrieval & Personalization', desc:'Retrieve forgotten NIN via linked phone number or track unprinted enrollment using Tracking ID.', turn:'Fast Assist' },
+    { id:'nin-ipe', cat:'nin', catLbl:'NIN Service', icon:'⚙️', name:'IPE Clearance', desc:'Assisted resolution for tracking IDs stuck on In-Processing Error (IPE) during enrollment or updates.', turn:'1–3 Days' },
+    { id:'nin-mod', cat:'nin', catLbl:'NIN Service', icon:'✏️', name:'NIN Modification Request', desc:'Guidance & online request assistance for name, phone number, gender, address, or date of birth corrections.', turn:'Processing' },
+    { id:'nin-val', cat:'nin', catLbl:'NIN Service', icon:'✅', name:'NIN Validation (Bank / SIM / JAMB)', desc:'Fix "No Record Found" and linkage issues before bank KYC, SIM linking, or JAMB profile code creation.', turn:'1–2 Days' },
+    // BVN Services
+    { id:'bvn-slip', cat:'bvn', catLbl:'BVN Service', icon:'🏦', name:'BVN Verification & Slip Printing', desc:'Assisted BVN lookup and clean printable slip formatting for banking, loans, and KYC documentation.', turn:'Same Day' },
+    { id:'bvn-assist', cat:'bvn', catLbl:'BVN Service', icon:'🧾', name:'BVN Update & Enrollment Support', desc:'Guidance on BVN retrieval, failed enrollment troubleshooting, and authorized update procedures.', turn:'Guided Assist' },
+    // CAC & Business
+    { id:'cac-reg', cat:'cac', catLbl:'CAC & Business', icon:'🏢', name:'CAC Business Name Registration', desc:'End-to-end name availability search, filing, and certificate support for new Nigerian business names.', turn:'3–7 Days' },
+    { id:'cac-search', cat:'cac', catLbl:'CAC & Business', icon:'📋', name:'CAC / RC / BN Company Search', desc:'Verify registered company names, RC/BN numbers, and basic public registration status.', turn:'Same Day' },
+    { id:'tin-lookup', cat:'cac', catLbl:'CAC & Business', icon:'💼', name:'TIN & Compliance Lookup', desc:'Assisted Tax Identification Number (TIN) lookup and SCUML / compliance documentation guidance.', turn:'Same Day' },
+    // KYC & ID
+    { id:'kyc-docs', cat:'kyc', catLbl:'KYC & ID Check', icon:'🚗', name:'Driver’s Licence / Voter’s Card Check', desc:'Verification assistance for Nigerian Driver’s Licences, Voter’s Cards, and International Passports.', turn:'Same Day' },
+    { id:'bank-check', cat:'kyc', catLbl:'KYC & ID Check', icon:'🔐', name:'Bank Account Name Confirmation', desc:'Confirm account holder name details before business payments and vendor onboarding.', turn:'Instant Assist' },
+    // VTU & Exam PINs
+    { id:'exam-pins', cat:'vtu', catLbl:'Exam & Education', icon:'🎓', name:'WAEC, NECO, JAMB & NABTEB PINs', desc:'Genuine exam registration PINs, result checker tokens, and assisted online school registrations.', turn:'Instant' },
+    { id:'airtime-data', cat:'vtu', catLbl:'Utilities & VTU', icon:'📶', name:'Airtime, Data & Cable TV', desc:'Affordable MTN, Airtel, Glo, 9mobile data bundles, airtime top-up, and DStv/GOtv/Startimes renewals.', turn:'Instant' },
+    { id:'bulk-sms', cat:'vtu', catLbl:'Business Utility', icon:'📨', name:'Bulk SMS & Digital Notices', desc:'Send announcements, event invites, or school/business notifications to hundreds of contacts fast.', turn:'Same Day' }
+  ];
+
+  let selectedService = null;
+  YT.renderDemoBanner('demo-banner');
+
+  function renderDs(list) {
+    document.getElementById('ds-grid').innerHTML = list.map((s) => `
+      <article class="yt-card ds-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;">
+          <span style="font-size:1.8rem;">${s.icon}</span>
+          <span class="yt-badge yt-badge-gold">${s.turn}</span>
+        </div>
+        <div class="ds-cat">${s.catLbl}</div>
+        <h3 style="font-family:var(--yt-font-d);font-size:1.08rem;margin:.2rem 0 .4rem;">${s.name}</h3>
+        <p style="font-size:.85rem;color:var(--yt-muted);">${s.desc}</p>
+        <div class="ds-foot">
+          <span style="font-size:.76rem;color:var(--yt-muted);font-weight:600;">Fee confirmed on request</span>
+          <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" onclick="openReq('${s.id}')">Request →</button>
+        </div>
+      </article>`).join('');
+  }
+
+  function filterDs(cat, btn) {
+    document.querySelectorAll('.ds-filters button').forEach((b) => { b.className = 'yt-btn yt-btn-outline yt-btn-sm'; });
+    btn.className = 'yt-btn yt-btn-gold yt-btn-sm';
+    renderDs(cat === 'all' ? SERVICES : SERVICES.filter((s) => s.cat === cat));
+  }
+
+  function openReq(id) {
+    selectedService = SERVICES.find((s) => s.id === id);
+    if (!selectedService) return;
+    document.getElementById('m-cat').textContent = selectedService.catLbl;
+    document.getElementById('m-title').textContent = selectedService.name;
+    document.getElementById('req-ok').style.display = 'none';
+    document.getElementById('req-form').style.display = 'block';
+    document.getElementById('req-form').reset();
+    document.getElementById('req-modal').classList.add('show');
+  }
+  function closeReq() { document.getElementById('req-modal').classList.remove('show'); }
+
+  document.getElementById('req-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!selectedService) return;
+    const btn = document.getElementById('q-btn');
+    btn.disabled = true; btn.textContent = 'Submitting...';
+    const orderRef = 'YT-SRV-' + new Date().getFullYear() + '-' + Math.floor(100000 + Math.random() * 900000);
+    const data = {
+      orderRef,
+      serviceId: selectedService.id,
+      serviceName: selectedService.name,
+      category: selectedService.catLbl,
+      name: document.getElementById('q-name').value.trim(),
+      phone: document.getElementById('q-phone').value.trim(),
+      email: document.getElementById('q-email').value.trim(),
+      delivery: document.getElementById('q-delivery').value,
+      paymentRef: document.getElementById('q-ref').value.trim(),
+      notes: document.getElementById('q-note').value.trim(),
+      status: 'pending'
+    };
+
+    try {
+      if (YT.isLive && YT.db) {
+        await YT.db.collection('service_requests').add({ ...data, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      } else {
+        const list = YT.readDemo('yt_demo_service_requests', []);
+        list.unshift({ id: YT.uid(), ...data, createdAt: YT.nowIso() });
+        YT.writeDemo('yt_demo_service_requests', list);
+      }
+      const waMsg = encodeURIComponent(`Assalamu Alaikum YELLOWTECH & ICT CENTER,\nI submitted a Digital Service Request.\nOrder ID: ${orderRef}\nService: ${data.serviceName}\nName: ${data.name}\nDelivery: ${data.delivery}\nOPAY Ref: ${data.paymentRef || 'Pending'}\nDetails: ${data.notes}`);
+      document.getElementById('req-form').style.display = 'none';
+      const ok = document.getElementById('req-ok');
+      ok.style.display = 'block';
+      ok.innerHTML = `
+        <div class="yt-alert yt-alert-ok">
+          <strong>✅ Service Request Submitted!</strong><br/>
+          Order Reference: <code>${orderRef}</code><br/>
+          Service: <strong>${data.serviceName}</strong><br/>
+          <span style="font-size:.82rem;">Confirm the exact fee &amp; send your OPAY transfer receipt on WhatsApp for fast processing.</span>
+        </div>
+        <div style="display:flex;gap:.65rem;flex-wrap:wrap;">
+          <a href="https://wa.me/2348160452233?text=${waMsg}" target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm">💬 Send to WhatsApp Now</a>
+          <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="closeReq()">Close</button>
+        </div>`;
+      ytToast('Request saved! Order ID: ' + orderRef);
+    } catch (err) {
+      ytToast('Error saving request: ' + (err.message || 'Please try WhatsApp.'));
+    }
+    btn.disabled = false; btn.textContent = 'Submit Service Request →';
+  });
+
+  renderDs(SERVICES);
+</script>
+</body>
+</html>
