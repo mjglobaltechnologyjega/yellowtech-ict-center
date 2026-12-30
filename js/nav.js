@@ -108,6 +108,7 @@
           <a href="about.html" class="yt-drawer-link${activeCls('about.html')}"><span class="yt-drawer-ico">🏢</span>About Center</a>
           <a href="services.html" class="yt-drawer-link${activeCls('services.html')}"><span class="yt-drawer-ico">💼</span>Services</a>
           <a href="digital-services.html" class="yt-drawer-link${activeCls('digital-services.html')}"><span class="yt-drawer-ico">🪪</span>NIN / BVN / CAC Services</a>
+          <a href="agent-portal.html" class="yt-drawer-link${activeCls('agent-portal.html')}"><span class="yt-drawer-ico">💰</span>Agent Portal (Wallet)</a>
           <a href="team.html" class="yt-drawer-link${activeCls('team.html')}"><span class="yt-drawer-ico">👥</span>Leadership &amp; Team</a>
           <a href="ceo.html" class="yt-drawer-link${activeCls('ceo.html')}"><span class="yt-drawer-ico">👨‍🏫</span>Manager Profile</a>
           <div class="yt-drawer-lbl">Academy &amp; Community</div>
@@ -160,6 +161,7 @@
               <li><a href="about.html">About Center</a></li>
               <li><a href="services.html">Our Services</a></li>
               <li><a href="digital-services.html">NIN / BVN / CAC Hub</a></li>
+              <li><a href="agent-portal.html">Agent Portal (Wallet)</a></li>
               <li><a href="training.html">Training Programs</a></li>
               <li><a href="team.html">Leadership &amp; Team</a></li>
               <li><a href="gallery.html">Gallery</a></li>

@@ -1,4 +1,4 @@
-const CACHE = 'yellowtech-ict-v7';
+const CACHE = 'yellowtech-ict-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './about.html',
   './services.html',
   './digital-services.html',
+  './agent-portal.html',
   './training.html',
   './team.html',
   './ceo.html',

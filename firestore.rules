@@ -104,10 +104,36 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Assisted NIN / BVN / CAC / KYC / Utility service requests (public submit, admin-only read)
+    // Assisted NIN / BVN / CAC / KYC / Utility service requests (agent reads own, admin manages all)
     match /service_requests/{docId} {
       allow create: if true;
-      allow read, update, delete: if isAdmin();
+      allow read: if isAdmin() || (isSignedIn() && resource.data.agentUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Agent / Verify Portal accounts (walletBalance strictly protected from client tampering)
+    match /agents/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == 'agent'
+        && request.resource.data.walletBalance == 0;
+      allow update: if isAdmin() || (
+        isOwner(uid)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.walletBalance == resource.data.walletBalance
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'businessName'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Agent wallet funding requests (only Admin approves & credits wallet)
+    match /wallet_topups/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.agentUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.agentUid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
     }
 
     // Audit logs — admin only

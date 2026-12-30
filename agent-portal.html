@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Agent &amp; Verify Portal — YELLOWTECH &amp; ICT CENTER</title>
+  <meta name="description" content="Register and sign in to your YELLOWTECH Agent Portal to fund your wallet, submit NIN, BVN, CAC, KYC, Exam PIN & utility orders, and track order history in real time."/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <style>
+    .ap-auth{min-height:calc(100vh - 70px);display:grid;grid-template-columns:1fr 1fr;align-items:stretch;}
+    .ap-auth-side{background:var(--yt-dark);color:#fff;padding:4rem 5vw;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(245,184,0,.2);}
+    .ap-auth-form{display:flex;align-items:center;justify-content:center;padding:3rem 5vw;}
+    .ap-card{width:100%;max-width:460px;background:#fff;border:1px solid var(--yt-border);border-radius:24px;padding:2rem;box-shadow:var(--yt-shadow);}
+    .ap-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1.25rem;background:var(--yt-bg);padding:.3rem;border-radius:12px;}
+    .ap-tab{border:none;background:transparent;padding:.58rem;border-radius:9px;font-family:var(--yt-font-b);font-size:.86rem;font-weight:700;color:var(--yt-muted);cursor:pointer;}
+    .ap-tab.on{background:#fff;color:var(--yt-ink);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+    .ap-hero{background:var(--yt-dark);color:#fff;padding:2rem 0;border-bottom:2px solid var(--yt-gold);}
+    .wallet-card{background:linear-gradient(135deg,#121722,#1E2638);border:1.5px solid rgba(245,184,0,.5);border-radius:20px;padding:1.3rem 1.5rem;min-width:280px;}
+    .dash-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.4rem;}
+    .svc-mini{display:flex;flex-direction:column;height:100%;}
+    .svc-mini-foot{margin-top:auto;padding-top:.85rem;border-top:1px solid var(--yt-border);display:flex;justify-content:space-between;align-items:center;gap:.5rem;}
+    .modal-bg{display:none;position:fixed;inset:0;z-index:900;background:rgba(11,13,17,.78);align-items:center;justify-content:center;padding:1rem;}
+    .modal-bg.show{display:flex;}
+    .modal-box{background:#fff;border-radius:22px;max-width:540px;width:100%;max-height:92vh;overflow-y:auto;padding:1.75rem;box-shadow:0 24px 70px rgba(0,0,0,.45);}
+    .ap-pane{display:none;}
+    .ap-pane.on{display:block;}
+    @media(max-width:920px){.ap-auth{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+
+<main class="yt-page">
+  <!-- AUTH VIEW (Register / Login Agent Account) -->
+  <div id="ap-auth-view" class="ap-auth">
+    <section class="ap-auth-side">
+      <div style="max-width:470px;">
+        <div class="yt-eyebrow">Agent &amp; Customer Account</div>
+        <h1 class="yt-title">One Portal for <em>Every</em> Digital Service</h1>
+        <p class="yt-sub">Create your free YELLOWTECH Agent account to fund your OPAY wallet, submit NIN, BVN, CAC, KYC, Exam PIN &amp; Utility requests, and track every order live from your dashboard.</p>
+        <div style="display:grid;gap:.75rem;margin-top:1.7rem;font-size:.86rem;color:rgba(255,255,255,.78);">
+          <div>✅ <strong>NIN Services:</strong> Slip printing, retrieval, IPE clearance, validation &amp; modification</div>
+          <div>✅ <strong>BVN &amp; KYC:</strong> Verification, slip printing, ID &amp; bank name checks</div>
+          <div>✅ <strong>CAC &amp; Business:</strong> Business name registration, RC/BN search &amp; TIN lookup</div>
+          <div>✅ <strong>Exam PINs &amp; VTU:</strong> WAEC, NECO, JAMB, NABTEB, data, airtime &amp; bulk SMS</div>
+          <div>🔌 <strong>API-Ready Architecture:</strong> Connect your licensed Verify API backend later with zero redesign</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ap-auth-form">
+      <div class="ap-card">
+        <div id="demo-banner"></div>
+        <div class="ap-tabs">
+          <button type="button" class="ap-tab on" id="t-login" onclick="switchAuth('login')">Sign In</button>
+          <button type="button" class="ap-tab" id="t-reg" onclick="switchAuth('register')">Create Account</button>
+        </div>
+        <div id="ap-err" class="yt-alert yt-alert-bad" style="display:none;"></div>
+
+        <!-- Login Form -->
+        <form id="f-login">
+          <div class="yt-field"><label for="li-email">Email Address</label><input id="li-email" type="email" required placeholder="agent@example.com"/></div>
+          <div class="yt-field"><label for="li-pass">Password</label><input id="li-pass" type="password" required placeholder="••••••••"/></div>
+          <button type="submit" id="li-btn" class="yt-btn yt-btn-gold yt-btn-full">Sign In to Agent Portal →</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="f-reg" style="display:none;">
+          <div class="yt-field"><label for="rg-name">Full Name *</label><input id="rg-name" type="text" required placeholder="Your full name"/></div>
+          <div class="yt-field"><label for="rg-biz">Business / Café Name (optional)</label><input id="rg-biz" type="text" placeholder="e.g. Musa Cyber Café"/></div>
+          <div class="yt-form-row">
+            <div class="yt-field"><label for="rg-email">Email *</label><input id="rg-email" type="email" required placeholder="you@example.com"/></div>
+            <div class="yt-field"><label for="rg-phone">Phone / WhatsApp *</label><input id="rg-phone" type="tel" required placeholder="+234..."/></div>
+          </div>
+          <div class="yt-field"><label for="rg-pass">Create Password *</label><input id="rg-pass" type="password" minlength="6" required placeholder="Min. 6 characters"/></div>
+          <button type="submit" id="rg-btn" class="yt-btn yt-btn-gold yt-btn-full">Create Free Agent Account →</button>
+        </form>
+
+        <p style="font-size:.78rem;color:var(--yt-muted);text-align:center;margin-top:1.1rem;">
+          Training / SIWES Student? <a href="login.html" style="color:var(--yt-ink);font-weight:700;">Use Student Portal →</a>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- DASHBOARD VIEW (Logged-in Agent) -->
+  <div id="ap-dash-view" style="display:none;">
+    <section class="ap-hero">
+      <div class="yt-wrap" style="display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;">
+        <div>
+          <div class="yt-badge yt-badge-gold" style="margin-bottom:.45rem;">Agent &amp; Services Account</div>
+          <h1 style="font-family:var(--yt-font-d);font-size:clamp(1.4rem,2.8vw,2.1rem);">Hello, <span id="ag-name" style="color:var(--yt-gold);">Agent</span></h1>
+          <p style="font-size:.82rem;color:rgba(255,255,255,.66);"><span id="ag-biz">YELLOWTECH Portal</span> · <span id="ag-email">—</span></p>
+        </div>
+        <div class="wallet-card">
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.6);font-weight:700;">Wallet Balance</div>
+          <div style="font-family:var(--yt-font-d);font-size:1.95rem;font-weight:800;color:var(--yt-gold);margin:.15rem 0 .65rem;" id="ag-wallet">₦0.00</div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <button type="button" class="yt-btn yt-btn-gold yt-btn-sm" onclick="openFund()">+ Fund Wallet</button>
+            <button type="button" class="yt-btn yt-btn-outline-light yt-btn-sm" id="ag-logout">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="yt-section" style="padding-top:1.8rem;">
+      <div class="yt-wrap">
+        <div class="yt-alert yt-alert-info" style="font-size:.82rem;">
+          <strong>API Integration Status:</strong> Portal is <strong>100% live for account login, wallet funding requests, order submission, and Admin fulfillment</strong>. Automated instant NIN/BVN/CAC lookups will activate seamlessly once you connect your secret API backend endpoint later (never place API keys inside frontend HTML/JS).
+        </div>
+
+        <div class="dash-tabs">
+          <button type="button" class="yt-btn yt-btn-gold yt-btn-sm" onclick="apTab('services',this)">🪪 All Services</button>
+          <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="apTab('orders',this)">📋 My Orders (<span id="cnt-orders">0</span>)</button>
+          <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="apTab('wallet',this)">💰 Wallet History</button>
+          <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="apTab('api',this)">🔌 API Ready</button>
+        </div>
+
+        <!-- TAB: SERVICES -->
+        <div class="ap-pane on" id="pane-services">
+          <div class="yt-grid-3" id="ap-svc-grid"></div>
+        </div>
+
+        <!-- TAB: ORDERS -->
+        <div class="ap-pane" id="pane-orders">
+          <div class="yt-card">
+            <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:.9rem;">My Service Orders</h2>
+            <div class="yt-table-wrap">
+              <table class="yt-table">
+                <thead><tr><th>Order ID</th><th>Service</th><th>Details</th><th>Delivery</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody id="tb-my-orders"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: WALLET -->
+        <div class="ap-pane" id="pane-wallet">
+          <div class="yt-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:.9rem;">
+              <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;">Wallet Top-Up History</h2>
+              <button type="button" class="yt-btn yt-btn-gold yt-btn-sm" onclick="openFund()">+ Fund Wallet via OPAY</button>
+            </div>
+            <div class="yt-table-wrap">
+              <table class="yt-table">
+                <thead><tr><th>Ref</th><th>Amount</th><th>OPAY Transfer Ref</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody id="tb-my-topups"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: API READY -->
+        <div class="ap-pane" id="pane-api">
+          <div class="yt-card">
+            <h2 style="font-family:var(--yt-font-d);font-size:1.25rem;margin-bottom:.5rem;">🔌 Ready for Live Verification API Connection</h2>
+            <p style="font-size:.88rem;color:var(--yt-muted);line-height:1.7;margin-bottom:1rem;">
+              When you obtain your API key from <strong>verifyplatform.com</strong> (or any licensed Nigerian KYC provider), connect it through a <strong>secure server endpoint</strong> (Firebase Cloud Function or Cloudflare Worker) — never paste the secret API key directly into GitHub Pages HTML/JS.
+            </p>
+            <div style="background:var(--yt-dark);color:#E5E7EB;padding:1.1rem;border-radius:14px;font-family:monospace;font-size:.8rem;overflow-x:auto;">
+// Recommended secure flow (future plug-in):<br/>
+Agent Portal (Browser) --[Firebase ID Token]--&gt; Your Cloud Function / Worker<br/>
+Your Cloud Function --[SECRET API KEY]--&gt; Verify API Provider<br/>
+Result saved to Firestore &amp; returned instantly to Agent Dashboard!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- FUND WALLET MODAL -->
+<div class="modal-bg" id="fund-modal" onclick="if(event.target===this)closeFund()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;">
+      <h2 style="font-family:var(--yt-font-d);font-size:1.25rem;">Fund Wallet via OPAY</h2>
+      <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="closeFund()">✕</button>
+    </div>
+    <div style="background:var(--yt-dark);color:#fff;border:1.5px solid rgba(245,184,0,.45);border-radius:14px;padding:1rem;margin-bottom:1rem;font-size:.86rem;">
+      <div style="color:var(--yt-gold);font-size:.7rem;font-weight:700;text-transform:uppercase;">Official Transfer Account</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.3rem;gap:.6rem;">
+        <div><strong>OPAY · 8032744666</strong><br/>MJ GLOBAL TECHNOLOGY, JEGA</div>
+        <button type="button" class="yt-btn yt-btn-gold yt-btn-sm" onclick="navigator.clipboard?.writeText('8032744666').then(()=>ytToast('Copied 8032744666!'))">Copy</button>
+      </div>
+    </div>
+    <form id="fund-form">
+      <div class="yt-field"><label for="fw-amt">Amount Transferred (₦) *</label><input id="fw-amt" type="number" min="500" required placeholder="e.g. 5000"/></div>
+      <div class="yt-field"><label for="fw-ref">OPAY Transfer Ref / Sender Name *</label><input id="fw-ref" type="text" required placeholder="e.g. Session ID or sender name"/></div>
+      <button type="submit" id="fw-btn" class="yt-btn yt-btn-gold yt-btn-full">Submit Funding Request →</button>
+    </form>
+  </div>
+</div>
+
+<!-- PLACE SERVICE ORDER MODAL -->
+<div class="modal-bg" id="ord-modal" onclick="if(event.target===this)closeOrd()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
+      <div>
+        <div style="font-size:.7rem;font-weight:700;color:var(--yt-gold-deep);text-transform:uppercase;" id="om-cat">Service</div>
+        <h2 style="font-family:var(--yt-font-d);font-size:1.25rem;" id="om-title">Place Order</h2>
+      </div>
+      <button type="button" class="yt-btn yt-btn-outline yt-btn-sm" onclick="closeOrd()">✕</button>
+    </div>
+    <form id="ord-form">
+      <div class="yt-field"><label for="om-del">Delivery Method *</label>
+        <select id="om-del" required>
+          <option>Receive PDF via WhatsApp</option>
+          <option>Pick up physically at Ginga Plaza, Jega</option>
+          <option>Both (WhatsApp + Printed Copy)</option>
+        </select>
+      </div>
+      <div class="yt-field"><label for="om-note">Request Details (Tracking ID / Business Name / Service Needed) *</label><textarea id="om-note" rows="3" required placeholder="Describe what you need. Do NOT enter bank PINs or passwords."></textarea></div>
+      <button type="submit" id="om-btn" class="yt-btn yt-btn-gold yt-btn-full">Submit Order →</button>
+    </form>
+  </div>
+</div>
+
+<div id="yt-footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  const esc = YT.escapeHtml;
+  const CATALOG = [
+    { id:'nin-slip', cat:'NIN', icon:'🪪', name:'NIN Slip Printing (All Formats)', desc:'Regular, Standard, Premium, Basic & vNIN PDF slips.' },
+    { id:'nin-retrieval', cat:'NIN', icon:'🔎', name:'NIN Retrieval & Personalization', desc:'Retrieve via phone number or track via Tracking ID.' },
+    { id:'nin-ipe', cat:'NIN', icon:'⚙️', name:'IPE Clearance', desc:'Clear tracking IDs stuck on In-Processing Error.' },
+    { id:'nin-mod', cat:'NIN', icon:'✏️', name:'NIN Modification Request', desc:'Name, DOB, phone, gender or address correction assist.' },
+    { id:'nin-val', cat:'NIN', icon:'✅', name:'NIN Validation (Bank / SIM / JAMB)', desc:'Resolve linkage and "No Record Found" issues.' },
+    { id:'bvn-slip', cat:'BVN', icon:'🏦', name:'BVN Verification & Slip', desc:'Assisted BVN lookup & printable slip formatting.' },
+    { id:'bvn-assist', cat:'BVN', icon:'🧾', name:'BVN Update & Enrollment Support', desc:'Retrieval, failed enrollment & update guidance.' },
+    { id:'cac-reg', cat:'CAC', icon:'🏢', name:'CAC Business Name Registration', desc:'Name search, filing & certificate support.' },
+    { id:'cac-search', cat:'CAC', icon:'📋', name:'CAC / RC / BN Search', desc:'Verify company registration details.' },
+    { id:'tin-lookup', cat:'CAC', icon:'💼', name:'TIN & SCUML Lookup', desc:'Tax Identification & compliance lookup support.' },
+    { id:'kyc-docs', cat:'KYC', icon:'🚗', name:'Driver’s Licence / Voter’s / Passport', desc:'ID verification assistance.' },
+    { id:'exam-pins', cat:'VTU', icon:'🎓', name:'WAEC, NECO, JAMB & NABTEB PINs', desc:'Exam tokens & online registrations.' },
+    { id:'airtime-data', cat:'VTU', icon:'📶', name:'Airtime, Data & Cable TV', desc:'MTN, Airtel, Glo, 9mobile, DStv, GOtv & Startimes.' },
+    { id:'bulk-sms', cat:'VTU', icon:'📨', name:'Bulk SMS Utility', desc:'Broadcast notices to groups & schools.' }
+  ];
+
+  let currentAgent = null;
+  let pickedSvc = null;
+  YT.renderDemoBanner('demo-banner');
+
+  function switchAuth(mode) {
+    const isL = mode === 'login';
+    document.getElementById('t-login').classList.toggle('on', isL);
+    document.getElementById('t-reg').classList.toggle('on', !isL);
+    document.getElementById('f-login').style.display = isL ? 'block' : 'none';
+    document.getElementById('f-reg').style.display = isL ? 'none' : 'block';
+    document.getElementById('ap-err').style.display = 'none';
+  }
+  function showErr(m) { const e = document.getElementById('ap-err'); e.textContent = m; e.style.display = 'block'; }
+  function apTab(id, btn) {
+    document.querySelectorAll('.ap-pane').forEach((p) => p.classList.remove('on'));
+    document.querySelectorAll('.dash-tabs button').forEach((b) => { b.className = 'yt-btn yt-btn-outline yt-btn-sm'; });
+    document.getElementById('pane-' + id).classList.add('on');
+    btn.className = 'yt-btn yt-btn-gold yt-btn-sm';
+  }
+  function openFund() { document.getElementById('fund-modal').classList.add('show'); }
+  function closeFund() { document.getElementById('fund-modal').classList.remove('show'); }
+  function openOrd(id) {
+    pickedSvc = CATALOG.find((c) => c.id === id);
+    if (!pickedSvc) return;
+    document.getElementById('om-cat').textContent = pickedSvc.cat;
+    document.getElementById('om-title').textContent = pickedSvc.name;
+    document.getElementById('ord-form').reset();
+    document.getElementById('ord-modal').classList.add('show');
+  }
+  function closeOrd() { document.getElementById('ord-modal').classList.remove('show'); }
+
+  document.getElementById('ap-svc-grid').innerHTML = CATALOG.map((s) => `
+    <article class="yt-card svc-mini">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem;">
+        <span style="font-size:1.7rem;">${s.icon}</span>
+        <span class="yt-badge yt-badge-gold">${s.cat}</span>
+      </div>
+      <h3 style="font-family:var(--yt-font-d);font-size:1.02rem;margin-bottom:.3rem;">${s.name}</h3>
+      <p style="font-size:.82rem;color:var(--yt-muted);">${s.desc}</p>
+      <div class="svc-mini-foot">
+        <span style="font-size:.73rem;color:var(--yt-muted);font-weight:600;">Instant order queue</span>
+        <button type="button" class="yt-btn yt-btn-dark yt-btn-sm" onclick="openOrd('${s.id}')">Start →</button>
+      </div>
+    </article>`).join('');
+
+  async function enterAgentDash(user) {
+    document.getElementById('ap-auth-view').style.display = 'none';
+    document.getElementById('ap-dash-view').style.display = 'block';
+    if (YT.isLive && YT.db) {
+      YT.db.collection('agents').doc(user.uid).onSnapshot((snap) => {
+        if (!snap.exists) return;
+        currentAgent = { uid: snap.id, ...snap.data() };
+        paintAgentHeader();
+      });
+      YT.db.collection('service_requests').where('agentUid', '==', user.uid).onSnapshot((snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        paintOrders(list);
+      });
+      YT.db.collection('wallet_topups').where('agentUid', '==', user.uid).onSnapshot((snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        paintTopups(list);
+      });
+    } else {
+      const refresh = () => {
+        const agents = YT.readDemo('yt_demo_agents', []);
+        currentAgent = agents.find((a) => a.uid === user.uid) || { uid: user.uid, name: user.name, email: user.email, phone: user.phone || '', businessName: user.businessName || '', walletBalance: 0 };
+        paintAgentHeader();
+        paintOrders(YT.readDemo('yt_demo_service_requests', []).filter((o) => o.agentUid === user.uid));
+        paintTopups(YT.readDemo('yt_demo_wallet_topups', []).filter((t) => t.agentUid === user.uid));
+      };
+      refresh();
+      window.addEventListener('storage', refresh);
+      window.addEventListener('yt-demo-update', refresh);
+    }
+  }
+
+  function paintAgentHeader() {
+    document.getElementById('ag-name').textContent = currentAgent.name || 'Agent';
+    document.getElementById('ag-biz').textContent = currentAgent.businessName || 'YELLOWTECH Agent';
+    document.getElementById('ag-email').textContent = currentAgent.email || '—';
+    const bal = Number(currentAgent.walletBalance || 0);
+    document.getElementById('ag-wallet').textContent = '₦' + bal.toLocaleString('en-NG', { minimumFractionDigits: 2 });
+  }
+
+  function paintOrders(list) {
+    document.getElementById('cnt-orders').textContent = list.length;
+    document.getElementById('tb-my-orders').innerHTML = list.map((o) => `
+      <tr>
+        <td><code>${esc(o.orderRef)}</code></td>
+        <td><strong>${esc(o.serviceName)}</strong></td>
+        <td style="max-width:240px;font-size:.8rem;">${esc(o.notes || '')}</td>
+        <td>${esc(o.delivery || '')}</td>
+        <td>${YT.fmtDate(o.createdAt)}</td>
+        <td><span class="yt-badge yt-badge-${o.status === 'completed' ? 'completed' : (o.status === 'processing' ? 'gold' : 'pending')}">${esc(o.status || 'pending')}</span></td>
+      </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:1.6rem;color:var(--yt-muted);">No orders yet. Pick any service to start!</td></tr>';
+  }
+
+  function paintTopups(list) {
+    document.getElementById('tb-my-topups').innerHTML = list.map((t) => `
+      <tr>
+        <td><code>${esc(t.topupRef)}</code></td>
+        <td><strong>₦${Number(t.amount || 0).toLocaleString('en-NG')}</strong></td>
+        <td>${esc(t.paymentRef)}</td>
+        <td>${YT.fmtDate(t.createdAt)}</td>
+        <td><span class="yt-badge yt-badge-${t.status === 'approved' ? 'active' : (t.status === 'rejected' ? 'rejected' : 'pending')}">${esc(t.status || 'pending')}</span></td>
+      </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:1.6rem;color:var(--yt-muted);">No funding requests yet.</td></tr>';
+  }
+
+  YT.onAuthReady(async (user) => {
+    if (!user) return;
+    if (YT.isLive && YT.db) {
+      const snap = await YT.db.collection('agents').doc(user.uid).get().catch(() => null);
+      if (snap && snap.exists) enterAgentDash(user);
+    } else if (user.role === 'agent') {
+      enterAgentDash(user);
+    }
+  });
+
+  document.getElementById('f-reg').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('rg-btn'); btn.disabled = true; btn.textContent = 'Creating...';
+    const data = {
+      name: document.getElementById('rg-name').value.trim(),
+      businessName: document.getElementById('rg-biz').value.trim(),
+      email: document.getElementById('rg-email').value.trim(),
+      phone: document.getElementById('rg-phone').value.trim(),
+      role: 'agent',
+      walletBalance: 0
+    };
+    const pw = document.getElementById('rg-pass').value;
+    try {
+      if (YT.isLive && YT.auth && YT.db) {
+        const cred = await YT.auth.createUserWithEmailAndPassword(data.email, pw);
+        await YT.db.collection('agents').doc(cred.user.uid).set({ uid: cred.user.uid, ...data, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        enterAgentDash(cred.user);
+      } else {
+        const agents = YT.readDemo('yt_demo_agents', []);
+        if (agents.some((a) => a.email.toLowerCase() === data.email.toLowerCase())) throw new Error('Account already exists.');
+        const ag = { uid: YT.uid(), ...data, password: pw, createdAt: YT.nowIso() };
+        agents.unshift(ag); YT.writeDemo('yt_demo_agents', agents);
+        YT.setDemoSession({ uid: ag.uid, name: ag.name, email: ag.email, phone: ag.phone, businessName: ag.businessName, role: 'agent' });
+        enterAgentDash(ag);
+      }
+    } catch (err) { showErr(err.message); }
+    btn.disabled = false; btn.textContent = 'Create Free Agent Account →';
+  });
+
+  document.getElementById('f-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('li-email').value.trim();
+    const pw = document.getElementById('li-pass').value;
+    try {
+      if (YT.isLive && YT.auth) {
+        const cred = await YT.auth.signInWithEmailAndPassword(email, pw);
+        const snap = await YT.db.collection('agents').doc(cred.user.uid).get();
+        if (!snap.exists) {
+          // Auto-create agent profile if a valid Firebase user logs in here for the first time
+          await YT.db.collection('agents').doc(cred.user.uid).set({ uid: cred.user.uid, name: cred.user.displayName || email.split('@')[0], email, phone: '', businessName: '', role: 'agent', walletBalance: 0, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        }
+        enterAgentDash(cred.user);
+      } else {
+        const ag = YT.readDemo('yt_demo_agents', []).find((a) => a.email.toLowerCase() === email.toLowerCase() && a.password === pw);
+        if (!ag) throw new Error('Invalid email or password (preview mode).');
+        YT.setDemoSession({ uid: ag.uid, name: ag.name, email: ag.email, phone: ag.phone, businessName: ag.businessName, role: 'agent' });
+        enterAgentDash(ag);
+      }
+    } catch (err) { showErr(err.message); }
+  });
+
+  document.getElementById('ag-logout').addEventListener('click', async () => { await YT.signOut(); location.reload(); });
+
+  document.getElementById('fund-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentAgent) return;
+    const item = {
+      topupRef: 'YT-WAL-' + Math.floor(100000 + Math.random() * 900000),
+      agentUid: currentAgent.uid,
+      agentName: currentAgent.name,
+      amount: Number(document.getElementById('fw-amt').value),
+      paymentRef: document.getElementById('fw-ref').value.trim(),
+      status: 'pending'
+    };
+    try {
+      if (YT.isLive && YT.db) await YT.db.collection('wallet_topups').add({ ...item, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      else YT.writeDemo('yt_demo_wallet_topups', [{ id: YT.uid(), ...item, createdAt: YT.nowIso() }, ...YT.readDemo('yt_demo_wallet_topups', [])]);
+      closeFund(); e.target.reset();
+      ytToast('Funding request sent! Admin will credit your wallet after OPAY verification.');
+    } catch (err) { ytToast('Error: ' + err.message); }
+  });
+
+  document.getElementById('ord-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentAgent || !pickedSvc) return;
+    const data = {
+      orderRef: 'YT-SRV-' + new Date().getFullYear() + '-' + Math.floor(100000 + Math.random() * 900000),
+      agentUid: currentAgent.uid,
+      serviceId: pickedSvc.id,
+      serviceName: pickedSvc.name,
+      category: pickedSvc.cat,
+      name: currentAgent.name,
+      phone: currentAgent.phone || '',
+      email: currentAgent.email || '',
+      delivery: document.getElementById('om-del').value,
+      paymentRef: 'Agent Wallet / Pending',
+      notes: document.getElementById('om-note').value.trim(),
+      status: 'pending'
+    };
+    try {
+      if (YT.isLive && YT.db) await YT.db.collection('service_requests').add({ ...data, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      else YT.writeDemo('yt_demo_service_requests', [{ id: YT.uid(), ...data, createdAt: YT.nowIso() }, ...YT.readDemo('yt_demo_service_requests', [])]);
+      closeOrd();
+      ytToast('Order submitted: ' + data.orderRef);
+    } catch (err) { ytToast('Error: ' + err.message); }
+  });
+</script>
+</body>
+</html>

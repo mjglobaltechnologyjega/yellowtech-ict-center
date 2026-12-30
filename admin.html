@@ -101,6 +101,7 @@
     <button type="button" class="adm-nav" data-page="announcements" onclick="admGo('announcements',this)"><span>📢 Announcements</span></button>
     <button type="button" class="adm-nav" data-page="messages" onclick="admGo('messages',this)"><span>✉️ Messages</span></button>
     <button type="button" class="adm-nav" data-page="requests" onclick="admGo('requests',this)"><span>🪪 Digital Services</span><span class="adm-count" id="cnt-reqs">0</span></button>
+    <button type="button" class="adm-nav" data-page="wallets" onclick="admGo('wallets',this)"><span>💰 Agent Wallets</span><span class="adm-count" id="cnt-topups">0</span></button>
     <button type="button" class="adm-nav" data-page="logs" onclick="admGo('logs',this)"><span>🧾 Audit Log</span></button>
 
     <div style="margin-top:auto;padding-top:1rem;border-top:1px solid var(--yt-border-dark);display:grid;gap:.4rem;">
@@ -281,6 +282,28 @@
         </div>
       </section>
 
+      <!-- AGENT WALLETS & TOP-UPS -->
+      <section class="adm-page" id="pg-wallets">
+        <div class="yt-card" style="margin-bottom:1.4rem;">
+          <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:.9rem;">Pending OPAY Wallet Funding Requests</h2>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Ref</th><th>Agent</th><th>Amount</th><th>OPAY Ref</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="tb-topups"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="yt-card">
+          <h2 style="font-family:var(--yt-font-d);font-size:1.2rem;margin-bottom:.9rem;">Registered Agents &amp; Balances</h2>
+          <div class="yt-table-wrap">
+            <table class="yt-table">
+              <thead><tr><th>Name</th><th>Business</th><th>Email / Phone</th><th>Wallet Balance</th></tr></thead>
+              <tbody id="tb-agents"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- AUDIT LOGS -->
       <section class="adm-page" id="pg-logs">
         <div class="yt-card">
@@ -309,7 +332,7 @@
   const cfg = window.YELLOWTECH_CONFIG;
   const esc = YT.escapeHtml;
   let adminIdentity = 'Ibrahim Nasir';
-  let allStudents = [], allPayments = [], allLessons = [], allAnns = [], allMsgs = [], allReqs = [], allLogs = [];
+  let allStudents = [], allPayments = [], allLessons = [], allAnns = [], allMsgs = [], allReqs = [], allTopups = [], allAgents = [], allLogs = [];
 
   function toast(m) {
     let el = document.getElementById('yt-toast');
@@ -364,7 +387,7 @@
     document.querySelectorAll('.adm-nav').forEach((b) => b.classList.remove('on'));
     document.getElementById('pg-' + page).classList.add('on');
     if (btn) btn.classList.add('on');
-    const names = { overview:'Overview', pending:'Pending Approvals', siwes:'SIWES Students', students:'All Students', payments:'OPAY Payments', lessons:'Guides & Resources', announcements:'Announcements', messages:'Messages', requests:'Digital Service Requests', logs:'Audit Log' };
+    const names = { overview:'Overview', pending:'Pending Approvals', siwes:'SIWES Students', students:'All Students', payments:'OPAY Payments', lessons:'Guides & Resources', announcements:'Announcements', messages:'Messages', requests:'Digital Service Requests', wallets:'Agent Wallets', logs:'Audit Log' };
     document.getElementById('adm-heading').textContent = names[page] || page;
     document.getElementById('admSb').classList.remove('open');
   }
@@ -392,6 +415,8 @@
       YT.db.collection('announcements').orderBy('createdAt', 'desc').onSnapshot((s) => { allAnns = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderAnns(); }, onErr('announcements'));
       YT.db.collection('messages').orderBy('createdAt', 'desc').onSnapshot((s) => { allMsgs = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderMsgs(); }, onErr('messages'));
       YT.db.collection('service_requests').orderBy('createdAt', 'desc').onSnapshot((s) => { allReqs = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderReqs(); }, onErr('service_requests'));
+      YT.db.collection('wallet_topups').orderBy('createdAt', 'desc').onSnapshot((s) => { allTopups = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderWallets(); }, onErr('wallet_topups'));
+      YT.db.collection('agents').onSnapshot((s) => { allAgents = s.docs.map((d) => ({ uid: d.id, ...d.data() })); renderWallets(); }, onErr('agents'));
       YT.db.collection('audit_logs').orderBy('createdAt', 'desc').limit(100).onSnapshot((s) => { allLogs = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderLogs(); }, onErr('audit_logs'));
     } else {
       const refresh = () => {
@@ -401,8 +426,10 @@
         allAnns = YT.readDemo(YT.DEMO_KEYS.announcements, []);
         allMsgs = YT.readDemo(YT.DEMO_KEYS.messages, []);
         allReqs = YT.readDemo('yt_demo_service_requests', []);
+        allTopups = YT.readDemo('yt_demo_wallet_topups', []);
+        allAgents = YT.readDemo('yt_demo_agents', []);
         allLogs = YT.readDemo(YT.DEMO_KEYS.logs, []);
-        renderAllViews(); renderPayments(); renderLessons(); renderAnns(); renderMsgs(); renderReqs(); renderLogs();
+        renderAllViews(); renderPayments(); renderLessons(); renderAnns(); renderMsgs(); renderReqs(); renderWallets(); renderLogs();
       };
       refresh();
       window.addEventListener('storage', refresh);
@@ -726,6 +753,55 @@
     if (YT.isLive && YT.db) await YT.db.collection('service_requests').doc(id).delete();
     else YT.writeDemo('yt_demo_service_requests', allReqs.filter((r) => r.id !== id));
     toast('Request deleted');
+  }
+
+  function renderWallets() {
+    const pend = allTopups.filter((t) => t.status === 'pending').length;
+    const cnt = document.getElementById('cnt-topups');
+    if (cnt) cnt.textContent = pend;
+    const tbT = document.getElementById('tb-topups');
+    if (tbT) {
+      tbT.innerHTML = allTopups.map((t) => `
+        <tr>
+          <td><code>${esc(t.topupRef || '—')}</code></td>
+          <td><strong>${esc(t.agentName)}</strong></td>
+          <td><strong>₦${Number(t.amount || 0).toLocaleString('en-NG')}</strong></td>
+          <td><code>${esc(t.paymentRef)}</code></td>
+          <td>${YT.fmtDate(t.createdAt)}</td>
+          <td><span class="yt-badge yt-badge-${t.status === 'approved' ? 'active' : (t.status === 'rejected' ? 'rejected' : 'pending')}">${esc(t.status || 'pending')}</span></td>
+          <td class="actions">
+            ${t.status === 'pending' ? `<button class="yt-btn yt-btn-ok yt-btn-sm" onclick="approveTopup('${esc(t.id)}','${esc(t.agentUid)}',${Number(t.amount||0)})">Approve + Credit</button><button class="yt-btn yt-btn-bad yt-btn-sm" onclick="rejectTopup('${esc(t.id)}')">Reject</button>` : 'Done'}
+          </td>
+        </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:1.6rem;color:var(--yt-muted);">No wallet funding requests yet.</td></tr>';
+    }
+    const tbA = document.getElementById('tb-agents');
+    if (tbA) {
+      tbA.innerHTML = allAgents.map((a) => `
+        <tr>
+          <td><strong>${esc(a.name)}</strong></td>
+          <td>${esc(a.businessName || '—')}</td>
+          <td>${esc(a.email)}<div style="font-size:.75rem;color:var(--yt-muted);">${esc(a.phone || '')}</div></td>
+          <td><strong style="color:var(--yt-ok);">₦${Number(a.walletBalance || 0).toLocaleString('en-NG', { minimumFractionDigits: 2 })}</strong></td>
+        </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;padding:1.6rem;color:var(--yt-muted);">No registered agents yet.</td></tr>';
+    }
+  }
+
+  async function approveTopup(topupId, agentUid, amount) {
+    if (YT.isLive && YT.db) {
+      await YT.db.collection('wallet_topups').doc(topupId).update({ status: 'approved', approvedBy: adminIdentity, approvedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await YT.db.collection('agents').doc(agentUid).update({ walletBalance: firebase.firestore.FieldValue.increment(Number(amount || 0)) });
+    } else {
+      YT.writeDemo('yt_demo_wallet_topups', allTopups.map((t) => (t.id === topupId ? { ...t, status: 'approved' } : t)));
+      YT.writeDemo('yt_demo_agents', allAgents.map((a) => (a.uid === agentUid ? { ...a, walletBalance: Number(a.walletBalance || 0) + Number(amount || 0) } : a)));
+    }
+    await logAction('WALLET_CREDITED', agentUid, '₦' + amount);
+    toast('Wallet credited with ₦' + Number(amount).toLocaleString('en-NG'));
+  }
+
+  async function rejectTopup(topupId) {
+    if (YT.isLive && YT.db) await YT.db.collection('wallet_topups').doc(topupId).update({ status: 'rejected' });
+    else YT.writeDemo('yt_demo_wallet_topups', allTopups.map((t) => (t.id === topupId ? { ...t, status: 'rejected' } : t)));
+    toast('Top-up rejected');
   }
 
   function renderMsgs() {
