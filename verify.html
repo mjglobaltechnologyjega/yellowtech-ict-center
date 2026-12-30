@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Verify Letter or Reference — YELLOWTECH &amp; ICT CENTER</title>
+  <meta name="description" content="Verify official YELLOWTECH & ICT CENTER and MJ GLOBAL TECHNOLOGY, JEGA reference numbers for SIWES Acceptance Letters and Training Approval Letters."/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0B0D11"/>
+  <link rel="icon" href="assets/images/brand/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+<div id="yt-nav-mount"></div>
+<main class="yt-page">
+  <section class="yt-section-dark" style="padding:3.4rem 0;border-bottom:2px solid var(--yt-gold);">
+    <div class="yt-wrap" style="max-width:740px;text-align:center;">
+      <div class="yt-eyebrow">Official Verification</div>
+      <h1 class="yt-title">Verify a <em>Reference Number</em></h1>
+      <p class="yt-sub" style="margin:0 auto;">For Heads of Department, SIWES Coordinators, and Employers checking an official YELLOWTECH &amp; ICT CENTER / MJ GLOBAL TECHNOLOGY, JEGA letter.</p>
+    </div>
+  </section>
+
+  <section class="yt-section">
+    <div class="yt-wrap" style="max-width:640px;">
+      <div class="yt-card">
+        <form id="v-form">
+          <div class="yt-field">
+            <label for="v-ref">Official Reference Number *</label>
+            <input id="v-ref" type="text" required placeholder="e.g. YT-SIWES-2026-123456 or YT-TRN-2026-123456" style="text-transform:uppercase;letter-spacing:.04em;font-weight:600;"/>
+          </div>
+          <button type="submit" class="yt-btn yt-btn-gold yt-btn-full">Check Reference Format &amp; Request Verification →</button>
+        </form>
+
+        <div id="v-result" style="display:none;margin-top:1.3rem;"></div>
+      </div>
+
+      <div class="yt-card" style="margin-top:1.4rem;background:var(--yt-dark);color:#fff;border-color:rgba(245,184,0,.28);">
+        <h2 style="font-family:var(--yt-font-d);font-size:1.1rem;color:var(--yt-gold);margin-bottom:.45rem;">Direct Institutional Confirmation</h2>
+        <p style="font-size:.84rem;color:rgba(255,255,255,.72);line-height:1.65;">
+          To protect student privacy, full personal records are not exposed publicly. Institutions can confirm any reference number instantly via:<br/>
+          👑 <strong>CEO (Dr. Mudassir Nasir):</strong> <a href="tel:08032915882" style="color:var(--yt-gold);font-weight:700;">08032915882</a><br/>
+          👨‍🏫 <strong>Manager (Ibrahim Nasir):</strong> <a href="tel:+2348160452233" style="color:#fff;">+234 816 045 2233</a><br/>
+          📍 Ginga Plaza, Sabongari, Jega, Kebbi State, Nigeria
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="yt-footer-mount"></div>
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  document.getElementById('v-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = document.getElementById('v-ref').value.trim().toUpperCase();
+    const box = document.getElementById('v-result');
+    box.style.display = 'block';
+    const isSiwes = /^YT-SIWES-\d{4}-\d{6}$/.test(raw);
+    const isTrain = /^YT-TRN-\d{4}-\d{6}$/.test(raw);
+    if (isSiwes || isTrain) {
+      const label = isSiwes ? 'SIWES Industrial Training Letter' : 'Physical Training Admission / Approval Letter';
+      const waText = encodeURIComponent(`Official Verification Request\nReference Number: ${raw}\nDocument Type: ${label}\nPlease confirm authenticity.`);
+      box.innerHTML = `
+        <div class="yt-alert yt-alert-ok">
+          <strong>✅ Valid Reference Format Detected</strong><br/>
+          Reference: <code>${raw}</code><br/>
+          Category: <strong>${label}</strong><br/>
+          <span style="font-size:.82rem;">Click below to confirm issuance directly with management (instant response).</span>
+        </div>
+        <div style="display:flex;gap:.65rem;flex-wrap:wrap;">
+          <a href="https://wa.me/2348160452233?text=${waText}" target="_blank" rel="noopener" class="yt-btn yt-btn-gold yt-btn-sm">💬 Confirm on WhatsApp</a>
+          <a href="tel:08032915882" class="yt-btn yt-btn-dark yt-btn-sm">📞 Call CEO (08032915882)</a>
+        </div>`;
+    } else {
+      box.innerHTML = `
+        <div class="yt-alert yt-alert-bad">
+          <strong>⚠️ Unrecognized Reference Format</strong><br/>
+          Official references look like <code>YT-SIWES-2026-123456</code> or <code>YT-TRN-2026-123456</code>. Please double-check the number on the printed letter or contact our center.
+        </div>`;
+    }
+  });
+</script>
+</body>
+</html>

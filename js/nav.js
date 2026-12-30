@@ -113,6 +113,7 @@
           <a href="training.html" class="yt-drawer-link${activeCls('training.html')}"><span class="yt-drawer-ico">🎓</span>Training Programs</a>
           <a href="gallery.html" class="yt-drawer-link${activeCls('gallery.html')}"><span class="yt-drawer-ico">🖼️</span>Gallery</a>
           <a href="chatbot.html" class="yt-drawer-link${activeCls('chatbot.html')}"><span class="yt-drawer-ico">🤖</span>Smart Assistant</a>
+          <a href="verify.html" class="yt-drawer-link${activeCls('verify.html')}"><span class="yt-drawer-ico">✅</span>Verify Letter / Ref</a>
           <a href="contact.html" class="yt-drawer-link${activeCls('contact.html')}"><span class="yt-drawer-ico">📞</span>Contact Us</a>
           <div class="yt-drawer-lbl">Student &amp; SIWES Portal</div>
           <a href="register.html" class="yt-drawer-link${activeCls('register.html')}"><span class="yt-drawer-ico">📝</span>Training Registration</a>
@@ -169,6 +170,7 @@
               <li><a href="login.html">Student Login</a></li>
               <li><a href="pending.html">Check Approval Status</a></li>
               <li><a href="student-dashboard.html">Student Dashboard</a></li>
+              <li><a href="verify.html">Verify Letter / Ref</a></li>
               <li><a href="chatbot.html">Smart Assistant</a></li>
             </ul>
           </div>
@@ -247,10 +249,25 @@
     });
   }
 
+  function initWhatsAppFab() {
+    if (document.getElementById('ytWaFab')) return;
+    if (currentFile === 'admin.html' || currentFile === 'chatbot.html') return;
+    const a = document.createElement('a');
+    a.id = 'ytWaFab';
+    a.className = 'yt-wa-fab';
+    a.href = `https://wa.me/${b.whatsappNumber}?text=${encodeURIComponent('Assalamu Alaikum YELLOWTECH & ICT CENTER, I need assistance.')}`;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.setAttribute('aria-label', 'Chat on WhatsApp');
+    a.innerHTML = '💬<span class="yt-wa-txt">WhatsApp Help</span>';
+    document.body.appendChild(a);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderNav();
     renderFooter();
     initReveal();
     initPWA();
+    initWhatsAppFab();
   });
 })();

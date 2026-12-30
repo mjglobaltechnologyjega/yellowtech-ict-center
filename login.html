@@ -56,7 +56,10 @@
           </div>
           <div class="yt-field">
             <label for="l-pass">Password</label>
-            <input id="l-pass" type="password" required placeholder="••••••••" autocomplete="current-password"/>
+            <div style="position:relative;">
+              <input id="l-pass" type="password" required placeholder="••••••••" autocomplete="current-password" style="padding-right:3.4rem;"/>
+              <button type="button" id="toggle-pass" aria-label="Show password" style="position:absolute;right:.6rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--yt-muted);font-size:.76rem;font-weight:700;cursor:pointer;">Show</button>
+            </div>
           </div>
           <div style="display:flex;justify-content:flex-end;margin:-.4rem 0 1rem;">
             <button type="button" id="forgot-btn" style="background:none;border:none;color:var(--yt-gold-deep);font-size:.8rem;font-weight:600;cursor:pointer;">Forgot password?</button>
@@ -141,6 +144,13 @@
     } catch (err) {
       showErr(err.message || 'Google Sign-In failed.');
     }
+  });
+
+  document.getElementById('toggle-pass')?.addEventListener('click', (e) => {
+    const inp = document.getElementById('l-pass');
+    const isPw = inp.type === 'password';
+    inp.type = isPw ? 'text' : 'password';
+    e.target.textContent = isPw ? 'Hide' : 'Show';
   });
 
   document.getElementById('forgot-btn').addEventListener('click', async () => {

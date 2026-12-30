@@ -1,0 +1,17 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets / never commit private keys
+*.env
+.env.*
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+
+# Editor / temp
+.vscode/
+*.log
+*.tmp

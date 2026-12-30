@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /pending.html
+Disallow: /student-dashboard.html
+
+Sitemap: https://mjglobaltechnologyjega.github.io/yellowtech-ict-center/sitemap.xml
